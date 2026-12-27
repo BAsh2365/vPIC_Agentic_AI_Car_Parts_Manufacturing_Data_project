@@ -28,7 +28,7 @@ These are the following things that changed the slide metrics after the fixes:
 | **18** |  56% against 41% |
 | **23** | Reported 76% of the time |
 
-- And there are some slightly updated confusion matrix counts:
+- And there are new, updated confusion matrix counts:
 
 | Model | FN | TP | TN | FP |
 | :--- | ---: | ---: | ---: | ---: |
