@@ -604,7 +604,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 * Microsoft. *Understand star schema and the importance for Power BI*. Microsoft Learn. <https://learn.microsoft.com/en-us/power-bi/guidance/star-schema>
 * Qlik. *What is data modeling?* <https://www.qlik.com/us/data-modeling>
 
-### Data warehouse and testing practices (used for the Nissan Leaf fix)
+### Data warehouse and testing practices (used for the Nissan Leaf fix + other similar bugs)
 
 * Kimball, R. (2003). *Declaring the Grain*. Kimball Group. <https://www.kimballgroup.com/2003/03/declaring-the-grain/> (read as a search summary)
 * Kimball Group. (2007). *Keep to the Grain in Dimensional Modeling*. <https://www.kimballgroup.com/2007/07/keep-to-the-grain-in-dimensional-modeling/> (read as a search summary)
