@@ -1,17 +1,15 @@
 # vPIC Agentic ML Project by Bhargav Ashok (VT Class of May 2027)
 
 ## Project Slide Deck Presentation on Material (Dec. 2026)
-View and Download MP4 here in repo (unfortunately cannot run the video and embed it in the README, so please download the MP4 for the presentation): ![Slide Deck Video by Bhargav Ashok](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_manufacturing_deck_B_Ashok.mp4)
+View and Download MP4 here in repo (unfortunately cannot run the video and embed it in the README, so please download the MP4 for the presentation): ![Slide Deck Video by Bhargav Ashok](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav_video_1.mp4)
 
 - The target audience is someone with Data Science Knowledge and anyone with operational manufacturing knowledge (maybe inclined towards SBOM, ERP/MES) in a specific 
 business segment that combines the two areas.
-- There are some typos in the video (which I have since fixed in the uploaded slideshow)
-- **Updated numbers (12/27):** slides 15 and 16 now use the results after the Nissan Leaf fix. The video still shows the old ones.
- -- Slide 15: the 95% ranges moved by 0.001 at most. The conclusions are the same.
- -- Slide 16: the main model now catches 5,197 failures (was 5,373), with 2,071 false alarms (was 2,360).
-- Any feedback is appreciated (it can be about material, slide deck info, tone and intonation, etc.)! While much of repo formatting and coding has become automated, understanding what to present, how to carry out the idea, and what to put in place matters more (conceptual planning in great detail, with human-in-the-loop code review + statistical knowledge to supplement agents).
-
+- There are some typos in the video (which I have since fixed in the uploaded slideshow).
 - The slideshow can be viewed here: ![Slide Deck](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav.pdf)
+
+
+
 
 
 - Some additional Clarification:
