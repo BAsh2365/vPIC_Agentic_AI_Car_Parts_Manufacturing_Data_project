@@ -6,7 +6,7 @@ View and Download MP4 here in repo (unfortunately cannot run the video and embed
 - The target audience is someone with Data Science Knowledge and anyone with operational manufacturing knowledge (maybe inclined towards SBOM, ERP/MES) in a specific 
 business segment that combines the two areas.
 - There are some typos in the video (which I have since fixed in the uploaded slideshow)
-- Any feedback is appreciated (it can be about material, slide deck info, tone and intonation, etc.)! While large parts of repo formatting and coding have largely become automated, understanding what to present, how to carry out the idea, and what to put in place becomes more important (conceptual planning in great detail, with human-in-the-loop code review + statistical knowledge to supplement agents).
+- Any feedback is appreciated (it can be about material, slide deck info, tone and intonation, etc.)! While much of repo formatting and coding has become automated, understanding what to present, how to carry out the idea, and what to put in place matters more (conceptual planning in great detail, with human-in-the-loop code review + statistical knowledge to supplement agents).
 
 - The slideshow can be viewed here: ![Slide Deck](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav.pdf)
 
@@ -16,7 +16,7 @@ business segment that combines the two areas.
   
  -- I used a z-score baseline to measure variation for any extreme part failures (I originally wanted to do an isolation forest and some anomaly detection, but for this kind of research question, I decided to go with logistic regression and random forest as a baseline).
   
- -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I wanted to focus more on interpreting the report and using the data needed to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means less labor cost, replacement costs, better OEM relationships, happier customers, etc.).
+ -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I want to focus more on interpreting the report and using the data to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means lower labor costs, lower replacement costs, better OEM relationships, happier customers, etc.).
 
 ## Introduction
 
@@ -523,7 +523,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 - Code quality can be slightly better if I need to put a model into production (maybe into Databricks with Spark loads and faster processing, for example).
 - Data Modelling can improve with real-time processing, Data Snapshots, backups, possibly using CDC and SCD for real-time processing within MotherDuck.
 - Creating an internal cost dashboard to compute pipeline cost if used for a realistic production pipeline.
-- After an independent review, I see that there is a 2018 Nissan Leaf spec that is joined/noted with the wrong engine spec, which is joined up to IDs that may match a 2018 Nissan Maxima spec in MotherDuck. However, when rerunning models and interpreting analysis, the metrics don't really change (not significant, less than a thousandth percent change in PR AUC, for example, which is the same metric rounded up or down), as the sample size for this car is low compared to all other records. However, this is important to note as context is important for matching up specs to vehicles, which AI did not do. However, this is a very small error which can be fixed within the analytics table in the medallion architecture. I can patch this fix in for MotherDuck.
+- After an independent review, I see that there is a 2018 Nissan Leaf spec that is joined/noted with the wrong engine spec, which is joined up to IDs that may match a 2018 Nissan Maxima spec in MotherDuck. However, when rerunning models and interpreting analysis, the metrics don't really change (not significant, less than a thousandth percent change in PR AUC, for example, which is the same metric value rounded up or down. Predictions/interpretation don't change), as the sample size for this car is low compared to all other records. However, this is important to note as context is important for matching up specs to vehicles, which AI did not do. However, this is a very small error which can be fixed within the analytics table in the medallion architecture. I can patch this fix in for MotherDuck.
 
 
 ## Sources
