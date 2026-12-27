@@ -19,7 +19,7 @@ These are the following things that changed the slide metrics after the fixes:
 - Some slides have slightly shifted metrics:
 
 | Slide | Now says |
-| :---  :--- |
+| :--- | :--- |
 | **7** | 96% matched (train: 157,709, tune: 31,909, test: 32,776) |
 | **11** | Medians: electrical 94, engine 91, transmission 60 *(tires stay at 4)* |
 | **12** | 18 models, medians 94 and 91, F = 6.47, residual 201 (404.3 / 2.01), explains 34%, both checks passed in 66% |
