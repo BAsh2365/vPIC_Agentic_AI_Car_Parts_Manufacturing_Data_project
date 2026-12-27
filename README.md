@@ -10,13 +10,14 @@ business segment that combines the two areas.
 
 - The slideshow can be viewed here: ![Slide Deck](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav.pdf)
 
-- Update (12/26): I have posted a new video following up on *most* of the details I may have skimmed over. You can view the additional Video here: ![Follow up](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/presentation_follow_up.mp4).
 
 - Some additional Clarification:
   
  -- I used a z-score baseline to measure variation for any extreme part failures (I originally wanted to do an isolation forest and some anomaly detection, but for this kind of research question, I decided to go with logistic regression and random forest as a baseline).
   
  -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I want to focus more on interpreting the report and using the data to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means lower labor costs, lower replacement costs, better OEM relationships, happier customers, etc.).
+
+ -- * Note: there are other random mismatches between some electric Cars and their gas counterparts. This is unfortunately due to how the data is structured and how electric car engines are classified from year to year (as standards change as well). So the model will account for some of these cars by estimating engine type, and we will mention this in any interpretation of model statistics.
 
 ## Introduction
 
