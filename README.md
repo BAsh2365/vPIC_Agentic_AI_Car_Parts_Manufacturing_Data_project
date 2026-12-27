@@ -20,7 +20,7 @@ business segment that combines the two areas.
   
  -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I want to focus more on interpreting the report and using the data to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means lower labor costs, lower replacement costs, better OEM relationships, happier customers, etc.).
 
- -- * Note: there are other random mismatches between some electric Cars and their gas counterparts. This is unfortunately due to how the data is structured and how electric car engines are classified from year to year (as standards change as well). So the model will account for some of these cars by estimating engine type, and we will mention this in any interpretation of model statistics.
+ -- * Note: there are other random mismatches between some electric Cars and their gas counterparts. This is unfortunately due to how the data is structured and how electric car engines are classified from year to year (as standards change as well). For these cars, the model uses an average engine size or marks it as unknown, and we will mention this in any interpretation of model statistics.
 
 ## Introduction
 
