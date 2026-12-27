@@ -8,17 +8,37 @@ business segment that combines the two areas.
 - There are some typos in the video (which I have since fixed in the uploaded slideshow).
 - The slideshow can be viewed here: ![Slide Deck](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav.pdf)
 
+- Updates + Some additional Clarifications (12/27):
 
+I spotted some errors in the motherduck database with table IDs, missing specs, and how it was handling null values, so I put all of that info into a doc and used a code review skill in Claude to fix the bugs that are present and pick up any additional bug fixes as well.
 
+These are the following things that changed the slide metrics after the fixes: 
 
+- Slightly increased sample size and ML TTS data after fixing Data Engineering layers
+- Penalized Logistic Regression beats out all models (including random forest and the BIC log. Regression Model)
+- Some slides have slightly shifted metrics:
 
-- Some additional Clarification:
-  
- -- I used a z-score baseline to measure variation for any extreme part failures (I originally wanted to do an isolation forest and some anomaly detection, but for this kind of research question, I decided to go with logistic regression and random forest as a baseline).
-  
- -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I want to focus more on interpreting the report and using the data to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means lower labor costs, lower replacement costs, better OEM relationships, happier customers, etc.).
+| Slide | Now says |
+| :---  :--- |
+| **7** | 96% matched (train: 157,709, tune: 31,909, test: 32,776) |
+| **11** | Medians: electrical 94, engine 91, transmission 60 *(tires stay at 4)* |
+| **12** | 18 models, medians 94 and 91, F = 6.47, residual 201 (404.3 / 2.01), explains 34%, both checks passed in 66% |
+| **13** | ROC AUC: 0.783, 0.901, 0.903, 0.905 |
+| **14** | PR AUC: 0.619, 0.785, 0.786, 0.790 |
+| **18** |  56% against 41% |
+| **23** | Reported 76% of the time |
 
- -- * Note: there are other random mismatches between some electric Cars and their gas counterparts. This is unfortunately due to how the data is structured and how electric car engines are classified from year to year (as standards change as well). For these cars, the model uses an average engine size or marks it as unknown, and we will mention this in any interpretation of model statistics.
+- And there are some slightly updated confusion matrix counts:
+
+| Model | FN | TP | TN | FP |
+| :--- | ---: | ---: | ---: | ---: |
+| Z score | 2736 | 4969 | 22079 | 2992 |
+| Random forest | 2115 | 5590 | 22326 | 2745 |
+| Logistic (BIC) | 2445 | 5260 | 22802 | 2269 |
+| Penalized logistic | 2482 | 5223 | 23020 | 2051 |
+
+**This does NOT CHANGE model interpretations, explanations, or how it connects to DES despite the slight shifts in numbers**. These are just changes after making the data engineering layer more precise after catching errors.
+
 
 ## Introduction
 
