@@ -16,7 +16,7 @@ business segment that combines the two areas.
   
  -- I used a z-score baseline to measure variation for any extreme part failures (I originally wanted to do an isolation forest and some anomaly detection, but for this kind of research question, I decided to go with logistic regression and random forest as a baseline).
   
- -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I wanted to focus more on interpreting the report and using the data needed to explain the impact of adding/adopting jidoka, %s or both and how that reduces car defects in the simulation (which means less labor cost, replacement costs, better OEM relationships, happier customers, etc.).
+ -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I wanted to focus more on interpreting the report and using the data needed to explain the impact of adding/adopting jidoka, 5S, or both, and how that reduces car defects in the simulation (which means less labor cost, replacement costs, better OEM relationships, happier customers, etc.).
 
 ## Introduction
 
