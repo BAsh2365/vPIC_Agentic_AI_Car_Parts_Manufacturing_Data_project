@@ -295,6 +295,14 @@ Both reviewers used separate copies of the repo and got no project background.
 
 Silver flags or blanks the errors it can't fix. `vpic_mirror` holds the 97 vPIC tables, unchanged.
 
+<img width="249" height="513" alt="image" src="https://github.com/user-attachments/assets/02fba121-e2f4-4e72-b255-fd8bcb722bf1" />
+<img width="350" height="169" alt="image" src="https://github.com/user-attachments/assets/4087774e-c28c-4d7f-814c-130aa893d804" />
+<img width="629" height="230" alt="image" src="https://github.com/user-attachments/assets/542748df-9501-4512-a8d4-25db01c872f7" />
+<img width="475" height="388" alt="image" src="https://github.com/user-attachments/assets/04065fc6-dcdf-46d0-a0ff-8549604c1733" />
+<img width="1370" height="853" alt="image" src="https://github.com/user-attachments/assets/726e4795-51ce-4130-9955-d1dbdce468cb" />
+
+
+
 ## Methods: data model
 
 **The gold layer follows a star schema.** The design uses guides from [Qlik](https://www.qlik.com/us/data-modeling) and [Microsoft](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema).
