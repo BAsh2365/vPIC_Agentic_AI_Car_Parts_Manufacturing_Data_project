@@ -233,7 +233,7 @@ Contents:
 - **Checked:** 2,991 real VINs from 355 cars, decoded by NHTSA.
 - **Effect:** PR AUC went from 0.787 to 0.790. The set of cars changed, so this is not a like-for-like gain.
 - **What changed:** the lead over the random forest is now clear (+0.005, 0.002 to 0.008).
-- **Still open:** the slide deck shows the scores from before these fixes.
+- **Slide deck:** nine slides now show these results (7, 11 to 16, 18 and 23).
 
 ## What the AI got wrong
 
