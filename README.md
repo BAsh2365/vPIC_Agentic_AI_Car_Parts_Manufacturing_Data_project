@@ -13,7 +13,7 @@ business segment that combines the two areas.
 - Update (12/26): I have posted a new video following up on *most* of the details I may have skimmed over. You can view the additional Video here: ![Follow up](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/presentation_follow_up.mp4).
 
 - Some additional Clarification:
-- 
+  
  -- I used a z-score baseline to measure variation for any extreme part failures (I originally wanted to do an isolation forest and some anomaly detection, but for this kind of research question, I decided to go with logistic regression and random forest as a baseline).
   
  -- For the simulation, there is a report attached to the repo that explains the test setup and how the simulation was run in greater detail. I wanted to focus more on interpreting the report and using the data needed to explain the impact of adding/adopting jidoka, %s or both and how that reduces car defects in the simulation (which means less labor cost, replacement costs, better OEM relationships, happier customers, etc.).
