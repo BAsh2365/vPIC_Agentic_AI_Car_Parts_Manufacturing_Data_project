@@ -8,14 +8,14 @@ business segment that combines the two areas.
 - There are some typos in the video (which I have since fixed in the uploaded slideshow).
 - The slideshow can be viewed here: ![Slide Deck](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav.pdf)
 
-- Updates + Some additional Clarifications (12/27):
+**Updates + Some additional Clarifications (12/27)**:
 
 I spotted some errors in the motherduck database with table IDs, missing specs, and how it was handling null values, so I put all of that info into a doc and used a code review skill in Claude to fix the bugs that are present and pick up any additional bug fixes as well.
 
 These are the following things that changed the slide metrics after the fixes: 
 
 - Slightly increased sample size and ML TTS data after fixing Data Engineering layers
-- Penalized Logistic Regression beats out all models (including random forest and the BIC log. Regression Model)
+- Penalized Logistic Regression beats out all models (including random forest and the BIC stepwise logistic regression model)
 - Some slides have slightly shifted metrics:
 
 | Slide | Now says |
