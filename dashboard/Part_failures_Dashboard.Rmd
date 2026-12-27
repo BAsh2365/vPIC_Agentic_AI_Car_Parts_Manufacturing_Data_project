@@ -219,10 +219,15 @@ dbExecute(con, "CREATE TABLE recalls AS
   SELECT DISTINCT r.make, r.model, r.model_year, r.campaign, r.received, m.part
   FROM read_parquet('data/nhtsa_recalls.parquet') r JOIN part_map m ON trim(r.component) LIKE m.pattern")
 # Find each car in vPIC. NHTSA often adds a trim to the name (SIERRA 1500 -> SIERRA, GX460 -> GX), so take the longest vPIC name that fits.
+# vPIC often files an electric version under the gas model (NIRO ELECTRIC -> NIRO). A name that says electric keeps the match, but gets no engine.
 dbExecute(con, "CREATE TABLE car_specs AS
-  WITH c AS (SELECT DISTINCT make, model, model_year, replace(model, '-', '') AS name FROM complaints),
+  WITH c AS (SELECT DISTINCT make, model, model_year, replace(model, '-', '') AS name,
+               regexp_matches(model, '(^| )(ELECTRIC|EV|BEV|E-CELL)( |$)|^E-?GOLF') AS electric FROM complaints),
   s AS (SELECT *, replace(model, '-', '') AS name FROM vpic_specs)
-  SELECT c.make, c.model, c.model_year, s.model AS vpic_model, s.* EXCLUDE (make, model, model_year, name)
+  SELECT c.make, c.model, c.model_year, s.model AS vpic_model, s.body_class,
+    CASE WHEN NOT c.electric THEN s.engine_litres END AS engine_litres, CASE WHEN NOT c.electric THEN s.cylinders END AS cylinders,
+    CASE WHEN c.electric THEN 0 ELSE s.engine_options END AS engine_options, s.plants,
+    s.turbo AND NOT c.electric AS turbo, s.electrified OR c.electric AS electrified, s.built_in_usa
   FROM c LEFT JOIN s ON s.make = c.make AND s.model_year = c.model_year
     AND (c.name = s.name OR starts_with(c.name, s.name || ' ') OR (regexp_full_match(s.name, '[A-Z]+') AND regexp_matches(c.name, '^' || s.name || '[0-9]')))
   QUALIFY row_number() OVER (PARTITION BY c.make, c.model, c.model_year ORDER BY length(s.name) DESC NULLS LAST) = 1")
@@ -951,7 +956,8 @@ plot_ly(dq_miss, y = ~fct_inorder(Field), x = ~absent / nrow(dq_cars), type = "b
 
 </div>
 
-* **Engine size** is unknown for `r comma(dq_miss_of("Engine size"))` of `r comma(nrow(dq_cars))` cars. Only `r sum(dq_cars$"Engine size" & dq_cars$electrified)` of those are listed as hybrid or electric, so a blank rarely means "no engine".
+* **Engine size** is unknown for `r comma(dq_miss_of("Engine size"))` of `r comma(nrow(dq_cars))` cars. Only `r sum(dq_cars$"Engine size" & dq_cars$electrified)` of those are hybrid or electric, so most blanks don't mean "no engine".
+* **Matching specs to cars:** one set of vPIC rules can cover many models, so we use only the rules whose VIN keys fit the car. An earlier version skipped this and gave the electric Nissan Leaf a 3-liter engine.
 * **Known gap:** `r dq_no_flag` cars have an engine size but no cylinder count. They count as 0 cylinders without a flag of their own.
 
 Row {data-height=430}
@@ -968,7 +974,7 @@ tribble(~Data, ~Blanks, ~`What we did`, ~`Zero or blank?`, ~Why,
   "Engine size and cylinders, in the model", paste(comma(dq_miss_of("Engine size")), "and", comma(dq_miss_of("Cylinders")), "cars"), "0, plus a flag for engine size", "Zero with a flag", "A model needs a number. The flag lets it learn that this 0 means unknown (Van Ness et al., 2023).",
   "Engine size and cylinders, in averages", "Same cars", "Left out", "Blank", "Zeros would pull the average down and make it wrong.",
   "Turbo, hybrid or electric, built in the USA", "Can't be counted", "No", "Zero", "vPIC only says yes. A No here means \"not listed\", not \"confirmed no\".",
-  "Body type", paste(comma(dq_miss_of("Body type")), "cars"), "Own group: Other or not listed", "Blank", "Hidden in the body type chart, kept in the model.") %>%
+  "Body type", paste(comma(dq_miss_of("Body type")), "cars"), "Own group: Other or not listed", "Blank", "Includes models where several body types fit equally well. Hidden in the body type chart, kept in the model.") %>%
   nice_kbl() %>% column_spec(1, bold = TRUE, width = "16em")
 ```
 
@@ -1952,6 +1958,7 @@ tribble(~Question, ~Answer, ~Evidence,
 
 * **Complaints are not confirmed defects.** Owners choose the part, and some guess wrong.
 * **No sales numbers.** Popular cars get more complaints, so a high chance does not mean a badly made car.
+* **vPIC details describe a model, not one car.** They can miss a trim. Plant details are the weakest, because many models share a plant rule.
 * **Brand-new problems are harder to catch.** See *Sample sizes* on the *Will a Part Fail?* page.
 * **"Failed" only needs one report.** Asking for more reports would lower the no-skill value, so the scores would not be comparable with these.
 * **Part makers are unknown.** Complaints name the car brand, not the company that supplied the part.
@@ -1971,12 +1978,14 @@ Row
 
 * NHTSA. *Complaints and recalls API*. <https://api.nhtsa.gov/complaints/complaintsByVehicle?make=honda&model=accord&modelYear=2016>
 * NHTSA. *Product Information Catalog and Vehicle Listing (vPIC)*. <https://vpic.nhtsa.dot.gov/>
+* NHTSA. *vPIC Vehicle API*, used to check the car details against real VINs. <https://vpic.nhtsa.dot.gov/api/>
 * Project code and the synthetic purchasing data: <https://github.com/BAsh2365/vPIC_Agentic_ML_project>
 
 **DuckDB and MotherDuck** (official documentation)
 
 * DuckDB. *Combining Schemas*. <https://duckdb.org/docs/2.0/data/multiple_files/combining_schemas>
 * DuckDB. *How-to Guides*. <https://duckdb.org/docs/2.0/guides/>
+* DuckDB. *Aggregate Functions*, for how row order affects `mode()`. <https://duckdb.org/docs/2.0/sql/functions/aggregates.html>
 * MotherDuck. *Using MotherDuck at MotherDuck: Loading Data from Postgres with DuckDB*. <https://motherduck.com/blog/pg%20to%20motherduck%20at%20motherduck/>
 * MotherDuck. *R*. <https://motherduck.com/docs/integrations/language-apis-and-drivers/r/>
 

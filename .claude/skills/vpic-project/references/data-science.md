@@ -27,7 +27,7 @@
 
 - Don't drop rows with blanks without checking them. Cars missing from vPIC are reported far less often than the rest.
 - Test the choice: refit with another way of filling and compare. PR AUC stays at 0.787 with zeros, medians or no vPIC features.
-- **Known gap:** 157 cars have an engine size but no cylinder count. They count as 0 cylinders without a flag of their own. A flag changed PR AUC by less than 0.001, so there is none.
+- **Known gap:** 183 cars have an engine size but no cylinder count. They count as 0 cylinders without a flag of their own. A flag changed PR AUC by less than 0.001, so there is none.
 - Plot each feature alone (average and spread, by period) and all together (correlations). Two pairs exceed 0.9, so don't read either weight alone.
 - A flag suits prediction. Don't carry it over to a cause-and-effect estimate without checking.
 

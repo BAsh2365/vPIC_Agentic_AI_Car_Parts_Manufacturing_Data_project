@@ -54,7 +54,7 @@ It works in five steps:
 | **No skill** | The score a random guess would get |
 | **PR AUC** | How well a model ranks real failures first. Higher is better |
 | **ROC AUC** | Chance of ranking a failure above a non-failure. A guess gets 0.5 |
-| **Kappa** | Measures Overall Model accuracy. Agreement beyond luck. 0 is luck, and 1 is perfect |
+| **Kappa** | Agreement beyond luck. 0 is luck, and 1 is perfect |
 | **ANOVA** | A test of whether group averages differ |
 | **H₀** | Null Hypothesis: The starting assumption that nothing is going on |
 | **p-value** | How often chance alone would give such a result under H₀ |
@@ -98,9 +98,9 @@ It works in five steps:
 |---|---|---|---|---|
 | No skill | 0.240 | 0.500 | 0.387 | 0.000 |
 | Z score of last year's reports | 0.621 | 0.782 | 0.635 | 0.517 |
-| Random forest | 0.785 | 0.899 | 0.698 | 0.596 |
-| Logistic regression, features chosen by BIC | 0.785 | 0.900 | 0.695 | 0.596 |
-| **Penalized logistic regression (main model)** | **0.787** | **0.901** | 0.697 | **0.602** |
+| Random forest | 0.785 | 0.899 | 0.699 | 0.596 |
+| Logistic regression, features chosen by BIC | 0.785 | 0.900 | 0.694 | 0.595 |
+| **Penalized logistic regression (main model)** | **0.787** | **0.901** | 0.696 | **0.603** |
 
 The top three models nearly tie, so the main model's lead could be luck.
 
@@ -426,7 +426,7 @@ These are the tables the project reads, plus `vinschema`. Each PK is `id`.
 | `wmi` | 13,074 | A maker code from the start of a VIN | `manufacturerid`, `vehicletypeid`, `countryid` (sometimes empty), `makeid` (mostly empty) |
 | `vinschema` | 25,447 | A set of rules for reading a VIN | None |
 | `wmi_vinschema` | 41,959 | The rules a maker code uses, and in which years | `wmiid`, `vinschemaid` |
-| `pattern` | 1,690,007 | One vehicle detail, such as engine size | `vinschemaid`, `elementid` |
+| `pattern` | 1,690,007 | One vehicle detail, and the VIN characters (`keys`) it applies to | `vinschemaid`, `elementid` |
 | `element` | 161 | The name of a kind of detail | None |
 | `country`, `vehicletype`, `bodystyle`, `fueltype` | 199, 9, 71, 14 | A lookup value | None |
 
@@ -466,7 +466,7 @@ These are the tables the project reads, plus `vinschema`. Each PK is `id`.
 | **Tools** | The MotherDuck MCP server, for queries and checks |
 | **Subagents** | Two independent reviewers ([reports and fixes](docs/reviews/README.md)) |
 | **Guardrails** | LLM guardrails, security measures, code review |
-| **Code checks** | 148 automated tests, plus an R script that runs every dashboard panel |
+| **Code checks** | 157 automated tests, plus an R script that runs every dashboard panel |
 | **Honesty rules** | Cite sources, challenge assumptions, never invent data, flag luck |
 
 **What worked for a small data project:**
@@ -485,7 +485,8 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 ├── data/finance_csv/            Synthetic ERP data: 9 compressed CSV files
 ├── scripts/
 │   ├── generate_finance.py      Creates the synthetic data
-│   └── vpic_ids.json            Real vPIC IDs it uses
+│   ├── vpic_ids.json            Real vPIC IDs it uses
+│   └── decode_vins.py           Checks car specs with NHTSA's decoder
 ├── flights/
 │   ├── finance_csv_bronze/      Flight that loads the CSVs into bronze
 │   └── postgres_mirror/         Copies vPIC from PostgreSQL to MotherDuck
@@ -505,10 +506,11 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 │   ├── analysis.py              Experiments and report
 │   ├── requirements.txt         Packages it needs
 │   └── results/                 Report, clips and every run
-├── tests/                       Automated tests and expected row counts
+├── tests/                       Automated tests and expected results
 │   ├── test_dashboard.py        Dashboard data and charts
 │   ├── test_dashboard_spacing.py       Chart text at five widths
 │   ├── test_dashboard.R         Every dashboard panel and statistic
+│   ├── test_vpic_specs.py       Each car gets its own specs
 │   ├── test_simulation.py       The factory model
 │   ├── test_scripts.py          Downloads, exports and Dive builds
 │   ├── test_docs.py             Writing rules, links and test count
@@ -531,7 +533,30 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 - Code quality can be slightly better if I need to put a model into production (maybe into Databricks with Spark loads and faster processing, for example).
 - Data Modelling can improve with real-time processing, Data Snapshots, backups, possibly using CDC and SCD for real-time processing within MotherDuck.
 - Creating an internal cost dashboard to compute pipeline cost if used for a realistic production pipeline.
-- After an independent review, I see that there is a 2018 Nissan Leaf spec that is joined/noted with the wrong engine spec, which is joined up to IDs that may match a 2018 Nissan Maxima in MotherDuck (possibly around 1000 rows?). However, when rerunning models and interpreting analysis, the metrics don't really change (not significant, less than a thousandth percent change in PR AUC, for example, which is the same metric value rounded up or down. Predictions/interpretation don't change), as the sample size for this car is low compared to all other records. However, this is important to note, as context is important for matching up specs to vehicles, which AI did not account for/missed. However, this is a very small error which can be fixed within the analytics table in the medallion architecture. I can patch this fix in for MotherDuck.
+- **Fixed on 12/27:** in my independent review, I found a 2018 Nissan Leaf with the wrong engine spec. See the next section.
+
+### The Nissan Leaf fix
+
+**The AI's query gave some cars the specs of other cars.** I caught it on a 2018 Leaf, an electric car listed with a 3-liter engine.
+
+* **Cause:** one vPIC schema covers many models. The query ignored the VIN keys that tell them apart.
+* **Where:** the dashboard's export query. The bronze, silver and gold tables were correct.
+* **Reach:** all 11 Leaf cars (1,000 complaints). Engine details changed for 550 of 1,950 cars.
+* **Second bug:** 20 electric cars, such as the Niro Electric, took the gas version's engine.
+* **Effect on results:** none that matters. PR AUC went from 0.7870 to 0.7871.
+* **What moved:** the model now catches 68% of failures, not 70%. Of its flags, 72% are right, not 69%.
+* **Check:** NHTSA's decoder read 1,786 real VINs from 221 cars. Of those, 166 had vPIC specs to compare.
+
+| Agrees with NHTSA's decoder | Before | After |
+|---|---|---|
+| Electric cars wrongly given an engine | 18 of 22 | 1 of 22 |
+| Hybrid or electric | 84% | 93% |
+| Turbo | 81% | 93% |
+| Body type, where listed | 63% | 94% |
+
+**Still wrong:** the electric 2022 Volvo C40 shows a 2-liter engine. Its vPIC rules don't separate it from gas Volvos.
+
+**Still weak:** plant details. Many models share one plant rule, so only a full VIN can settle it.
 
 
 ## Sources
@@ -540,14 +565,28 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 
 * NHTSA. *Complaints and recalls API*. <https://api.nhtsa.gov/complaints/complaintsByVehicle?make=honda&model=accord&modelYear=2016>
 * NHTSA. *Product Information Catalog and Vehicle Listing (vPIC)*. <https://vpic.nhtsa.dot.gov/>
+* NHTSA. *vPIC Vehicle API*, used to decode real VINs and check the car specs. <https://vpic.nhtsa.dot.gov/api/>
+* NHTSA. *vPIC standalone database FAQ*. It doesn't explain how VIN keys are matched. <https://vpic.nhtsa.dot.gov/Downloads/FAQ>
 
 ### Data modeling
 
 * Microsoft. *Understand star schema and the importance for Power BI*. Microsoft Learn. <https://learn.microsoft.com/en-us/power-bi/guidance/star-schema>
 * Qlik. *What is data modeling?* <https://www.qlik.com/us/data-modeling>
 
+### Data warehouse and testing practices (used for the Nissan Leaf fix)
+
+* Kimball, R. (2003). *Declaring the Grain*. Kimball Group. <https://www.kimballgroup.com/2003/03/declaring-the-grain/> (read as a search summary)
+* Kimball Group. (2007). *Keep to the Grain in Dimensional Modeling*. <https://www.kimballgroup.com/2007/07/keep-to-the-grain-in-dimensional-modeling/> (read as a search summary)
+* dbt Labs. *Unit tests*. <https://docs.getdbt.com/docs/build/unit-tests>
+* dbt Labs. *Add data tests to your DAG* (read as a search summary). <https://docs.getdbt.com/docs/build/data-tests>
+* MotherDuck. *Medallion architecture* (read as a search summary). <https://motherduck.com/glossary/medallion-architecture/>
+
 ### DuckDB and MotherDuck (official documentation)
 
+* DuckDB. *Aggregate Functions*, for how row order affects `mode()`. <https://duckdb.org/docs/2.0/sql/functions/aggregates.html>
+* DuckDB. *NULL Values*. <https://duckdb.org/docs/2.0/sql/data_types/nulls.html>
+* DuckDB. *IN Operator*, for `NOT IN` with blanks. <https://duckdb.org/docs/2.0/sql/expressions/in.html>
+* DuckDB. *Collations*, for upper and lower case (read as a search summary). <https://duckdb.org/docs/current/sql/expressions/collations>
 * DuckDB. *Combining Schemas*. <https://duckdb.org/docs/2.0/data/multiple_files/combining_schemas>
 * DuckDB. *How-to Guides*. <https://duckdb.org/docs/2.0/guides/>
 * MotherDuck. *Using MotherDuck at MotherDuck: Loading Data from Postgres with DuckDB*. <https://motherduck.com/blog/pg%20to%20motherduck%20at%20motherduck/>

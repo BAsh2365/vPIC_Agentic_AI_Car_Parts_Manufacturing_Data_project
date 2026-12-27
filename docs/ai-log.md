@@ -1,6 +1,6 @@
 # AI log
 
-**What Bhargav Ashok asked Claude Code to do, December 22 to 25, 2026.** Claude Opus 5.6 did the work and wrote this log.
+**What Bhargav Ashok asked Claude Code to do, December 22 to 27, 2026.** Claude Opus 5.6 did the work and wrote this log.
 
 - Requests are summarized, not quoted.
 - Links point to the commit with each change.
@@ -199,6 +199,25 @@ Contents:
 - **Result:** the fixed plan says 51 hours per car. Chance makes it 58.
 - **Limit:** ML scores never feed the simulation. A complaint rate is not a defect rate.
 
+### 13. Review the repo and fix the Nissan Leaf specs
+
+- **Found by Bhargav:** a 2018 Nissan Leaf had another car's engine spec.
+- **Asked:** check everything again, against a list of testing and metric traps.
+- **Cause:** the AI's query ignored vPIC's VIN keys. One schema covers many models.
+- **Reach:** engine details changed for 550 of 1,950 cars, including all 11 Leaf cars.
+- **Second bug:** 20 electric cars took the gas version's engine, matched by name.
+- **Third bug:** ties were broken at random, so a rerun changed 1,118 of 3,572 body types.
+- **Done:** the query now matches keys and leaves tied body types blank.
+- **Checked:** 1,786 real VINs from 221 cars, decoded by NHTSA.
+- **Result:** electric cars wrongly given an engine fell from 18 of 22 to 1.
+- **Still wrong:** the 2022 Volvo C40. Its vPIC rules don't separate it from gas Volvos.
+- **Effect:** PR AUC went from 0.7870 to 0.7871. Conclusions didn't change.
+- **What moved:** the model catches 68% of failures, not 70%. Of its flags, 72% are right, not 69%.
+- **Blanks now:** engine size for 582 cars, cylinders for 652.
+- **AI feedback:** the overall score hides weak groups. Heavy trucks score 0.16 on PR AUC.
+- **Still weak:** plant details, because many models share one plant rule.
+- **Not measured:** agent accuracy, speed or cost. The repo makes no claim about them.
+
 ## What the AI got wrong
 
 | Mistake | Found by | Correction |
@@ -212,4 +231,6 @@ Contents:
 | Left an axis name off 18 of 30 charts | Dashboard audit | Added, with a test |
 | Checked chart labels at one width only | Bhargav, on a wider screen | Fixed for every chart, with a test at five widths |
 | Broke the first Flight run with a deploy bug | The failed run | Fixed, with a test |
+| Gave cars the specs of other models in the same VIN schema | Bhargav, on a 2018 Nissan Leaf | Fixed, with tests against NHTSA's decoder |
+| Tested specs for duplicates and zeros, not for the right car | Bhargav's review | New tests check known answers and real VINs |
 | Gave the simulated final test too little capacity | The AI, on the first run | It favored jidoka unfairly. The test stage now has spare capacity |
