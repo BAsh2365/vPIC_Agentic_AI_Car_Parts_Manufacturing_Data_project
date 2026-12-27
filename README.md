@@ -37,7 +37,7 @@ These are the following things that changed the slide metrics after the fixes:
 | Logistic (BIC) | 2445 | 5260 | 22802 | 2269 |
 | Penalized logistic | 2482 | 5223 | 23020 | 2051 |
 
-**This does NOT CHANGE model interpretations, explanations, or how it connects to DES despite the slight shifts in numbers**. These are just changes after making the data engineering layer more precise after catching errors.
+**This does NOT CHANGE workflows, model interpretations, explanations, or how it connects to DES despite the slight shifts in numbers**. These are just changes after making the data engineering layer more precise after catching errors.
 
 
 ## Introduction
