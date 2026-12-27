@@ -38,8 +38,8 @@ It works in five steps:
 
 ## Abstract
 
-* **Data:** 311,592 real complaints on 1,950 cars.
-* **Prediction works:** the main model scores PR AUC 0.787, against 0.240 for no skill.
+* **Data:** 311,592 real complaints on 1,996 cars.
+* **Prediction works:** the main model scores PR AUC 0.790, against 0.235 for no skill.
 * **Parts differ:** electrical systems and engines get the most reports.
 * **Cause is unproven:** electrical problems are linked to later engine reports, nothing more.
 * **Simulation:** fixing defects at once cuts repair work by 90%. Each car takes 2.1 hours longer.
@@ -94,17 +94,17 @@ It works in five steps:
 
 **Question:** Will owners report this part on this car within 12 months?
 
-**Answer:** Yes, reports are predictable. Scores cover 31,994 car and part pairs from 2025, unseen in training.
+**Answer:** Yes, reports are predictable. Scores cover 32,776 car and part pairs from 2025, unseen in training.
 
 | Model | PR AUC | ROC AUC | F1 | Kappa |
 |---|---|---|---|---|
-| No skill | 0.240 | 0.500 | 0.387 | 0.000 |
-| Z score of last year's reports | 0.621 | 0.782 | 0.635 | 0.517 |
-| Random forest | 0.785 | 0.899 | 0.699 | 0.596 |
-| Logistic regression, features chosen by BIC | 0.785 | 0.900 | 0.694 | 0.595 |
-| **Penalized logistic regression (main model)** | **0.787** | **0.901** | 0.696 | **0.603** |
+| No skill | 0.235 | 0.500 | 0.381 | 0.000 |
+| Z score of last year's reports | 0.619 | 0.783 | 0.634 | 0.520 |
+| Random forest | 0.785 | 0.901 | 0.697 | 0.599 |
+| Logistic regression, features chosen by BIC | 0.786 | 0.903 | 0.691 | 0.597 |
+| **Penalized logistic regression (main model)** | **0.790** | **0.905** | 0.697 | **0.608** |
 
-The top three models nearly tie, so the main model's lead could be luck.
+The main model's lead is small but clear: +0.005 PR AUC (0.002 to 0.008) over the random forest.
 
 **Limits:**
 
@@ -116,9 +116,9 @@ The top three models nearly tie, so the main model's lead could be luck.
 
 **Yes. Electrical systems and engines get the most reports, and tires the fewest.**
 
-* **Test:** one-way ANOVA on log counts for 17 part types (F = 6.2, p < 0.001).
-* **Assumptions:** Shapiro-Wilk (p = 0.163) and Levene (p = 0.079) both pass. Normality verified with a QQ-plot in the dashboard after a log transform is applied.
-* **Stability:** 1,000 random draws gave the same answer. Both checks passed in 58%.
+* **Test:** one-way ANOVA on log counts for 17 part types (F = 6.5, p < 0.001).
+* **Assumptions:** Shapiro-Wilk (p = 0.624) and Levene (p = 0.827) both pass. Normality verified with a QQ-plot in the dashboard after a log transform is applied.
+* **Stability:** 1,000 random draws gave the same answer. Both checks passed in 66%.
 * **Cross-check:** Welch's ANOVA and Friedman's test agree.
 
 ## Results: can we say why a part fails?
@@ -134,21 +134,21 @@ The top three models nearly tie, so the main model's lead could be luck.
 **Propensity score**
 
 * Treated cars had an electrical report in 2024. Control cars had none.
-* Matching paired 307 of 882 treated cars with a similar control.
+* Matching paired 322 of 884 treated cars with a similar control.
 * **H₀:** electrical problems make no difference to engine reports in 2025.
 
 **What worked**
 
-* Engine reports followed for 55% of treated cars and 42% of controls (p < 0.001).
-* That is +13 points (6 to 20) in 2024.
-* Over 2019 to 2024, the gap was +12 points (8 to 16).
+* Engine reports followed for 56% of treated cars and 41% of controls (p < 0.001).
+* That is +16 points (8 to 23) in 2024.
+* Over 2019 to 2024, the gap was +13 points (9 to 17).
 
 **What didn't**
 
 * The check parts also moved over six years, which signals bias.
-* Subtracting them leaves +8 points (0 to 17) in 2024, which could be zero.
-* Over six years, +7 points (3 to 12) remain.
-* Cars with exactly one report show +7 points (-1 to 15, p = 0.14).
+* Subtracting them leaves +12 points (3 to 22) in 2024.
+* Over six years, +8 points (4 to 13) remain.
+* Cars with exactly one report show +5 points (-4 to 14, p = 0.29).
 * SUTVA (Stable Unit Treatment Value Assumption) fails: "electrical problem" covers batteries, wiring, and sensors. More on SUTVA assumptions: No interference: The outcome for any single unit (such as a person or group) depends only on the treatment they receive, not on the treatments assigned to other units. No hidden variations of treatment: There is only a single version of each treatment level, meaning the treatment is applied consistently across all subjects.
 * Weighting serious parts more didn't help (PR AUC 0.778 vs. 0.780).
 
@@ -165,7 +165,7 @@ The top three models nearly tie, so the main model's lead could be luck.
 | **Who sets the numbers?** | We do | We do, plus the odds of bad luck | The model learns them from 311,592 complaints |
 | **What comes out?** | One answer | A range | A chance from 0 to 100% |
 | **What does it answer?** | How should the line run? | How far can bad luck push it? | Which parts will owners report next? |
-| **Example** | Every car takes 51 hours | 58 on average. 9 in 10 cars take 49 to 66 | Parts given about a 75% chance were reported 74% of the time |
+| **Example** | Every car takes 51 hours | 58 on average. 9 in 10 cars take 49 to 66 | Parts given about a 75% chance were reported 76% of the time |
 | **10-day supplier shutdown** | 8.6 days lost | 8.8 days lost | Can't answer |
 | **Same, with 4 days of stock** | 0 days lost | 0.3 days lost | Can't answer |
 | **Checked against real events?** | No | No | Yes, 2025 complaints |
@@ -283,7 +283,7 @@ Both reviewers used separate copies of the repo and got no project background.
 |---|---|---|---|
 | [NHTSA vPIC](https://vpic.nhtsa.dot.gov/), restored in PostgreSQL | Yes | 97 tables, 10,997,188 rows | MotherDuck's Postgres recipe, run locally |
 | ERP purchasing data | **No, synthetic** | 9 CSV files, 727,086 rows | A MotherDuck Flight |
-| [NHTSA complaints and recalls API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=honda&model=accord&modelYear=2016) | Yes | 311,592 complaints on 1,950 cars | `dashboard/fetch_nhtsa.py` |
+| [NHTSA complaints and recalls API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=honda&model=accord&modelYear=2016) | Yes | 311,592 complaints on 1,996 cars | `dashboard/fetch_nhtsa.py` |
 
 **The synthetic data uses real vPIC IDs and planted errors.** The generator logs each error, which gives the cleaning tests an answer key.
 
@@ -395,8 +395,8 @@ Dates are columns in the fact table. There is no date table.
 | `receipts` | 111,560 | A delivery | `receipt_id` | See the star schema, plus `po_line_id` and `po_number` |
 | `ml_receipts` | 109,948 | A delivery with a known order date, ready for modeling | `receipt_id` | `receipt_id` → `receipts` |
 | `failure_rates` | 3,251 | A supplier, make, model, plant or part category | `level`, `id` | `id`, depending on `level` |
-| `plant_budget` | 3,597 | A plant and part category | `plant_id`, `part_category` | `plant_id` → `vpic.manufacturer` |
-| `supplier_options` | 18,738 | A part category and supplier | `part_category`, `supplier_id` | `supplier_id` → `suppliers` |
+| `plant_budget` | 3,598 | A plant and part category | `plant_id`, `part_category` | `plant_id` → `vpic.manufacturer` |
+| `supplier_options` | 18,677 | A part category and supplier | `part_category`, `supplier_id` | `supplier_id` → `suppliers` |
 | `fx_rates` | 17 | A currency's rate to US dollars | `currency` | None |
 | `settings` | 1 | The thresholds and dates gold uses | None | None |
 
@@ -468,7 +468,7 @@ These are the tables the project reads, plus `vinschema`. Each PK is `id`.
 | **Tools** | The MotherDuck MCP server, for queries and checks |
 | **Subagents** | Two independent reviewers ([reports and fixes](docs/reviews/README.md)) |
 | **Guardrails** | LLM guardrails, security measures, code review |
-| **Code checks** | 157 automated tests, plus an R script that runs every dashboard panel |
+| **Code checks** | 181 automated tests, plus an R script that runs every dashboard panel |
 | **Honesty rules** | Cite sources, challenge assumptions, never invent data, flag luck |
 
 **What worked for a small data project:**
@@ -545,8 +545,8 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 * **Where:** the dashboard's export query. The bronze, silver and gold tables were correct.
 * **Reach:** all 11 Leaf cars (1,000 complaints). Engine details changed for 550 of 1,950 cars.
 * **Second bug:** 20 electric cars, such as the Niro Electric, took the gas version's engine.
-* **Effect on results:** none that matters. PR AUC went from 0.7870 to 0.7871.
-* **What moved:** the model now catches 68% of failures, not 70%. Of its flags, 72% are right, not 69%.
+* **Effect of this fix:** none that matters. PR AUC went from 0.7870 to 0.7871.
+* **What moved:** the model caught 68% of failures, not 70%. Of its flags, 72% are right, not 69%.
 * **Check:** NHTSA's decoder read 1,786 real VINs from 221 cars. Of those, 166 had vPIC specs to compare.
 
 | Agrees with NHTSA's decoder | Before | After |
@@ -555,6 +555,20 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 | Hybrid or electric | 84% | 93% |
 | Turbo | 81% | 93% |
 | Body type, where listed | 63% | 94% |
+
+### More bugs, found in a code review
+
+**I asked the AI to look for more bugs.** It found 11, fixed 10 and left one that didn't change the results.
+
+* **Missing specs:** NHTSA and vPIC use different names. Now 96% of cars are found, not 90%.
+* **Wrong hybrids:** gas cars such as the Dodge Challenger were marked electrified. The 2022 Volvo C40 had an engine.
+* **Split models:** 18 models had two spellings, such as ES350 and ES 350.
+* **Later data in the inputs:** complaints filed later decided which trim kept the older ones.
+* **Synthetic gold tables:** "before 2025" columns included 2025 deliveries, and 177 receipts counted themselves.
+* **Silent failures:** two scripts reported success after an error.
+* **Check:** NHTSA's decoder read 2,991 real VINs from 355 cars. Of those, 268 had specs to compare.
+* **Agreement:** 95% for hybrid or electric, 93% for turbo and 97% for body type.
+* **Effect on results:** PR AUC went from 0.787 to 0.790. The data also changed, so the two aren't directly comparable.
 
 
 ## Sources

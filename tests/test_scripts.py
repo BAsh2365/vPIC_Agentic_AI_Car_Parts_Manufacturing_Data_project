@@ -1,5 +1,6 @@
 """Checks scripts that talk to outside services, with the services faked. Nothing here goes online."""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,26 @@ def test_built_dives_match_their_sources(dive, own):
         parts.append(read(src / "quality.tsx"))
     assert read(ROOT / "dives" / dive / "index.tsx") == "".join(parts)
     json.loads(read(ROOT / "dives" / dive / "dive.metadata.json"))
+
+
+def test_dive_build_stops_when_a_step_fails(tmp_path):
+    """A failed Node step used to leave a gold Dive without its SQL, and still report success."""
+    if not (shutil.which("node") and shutil.which("sh")):
+        pytest.skip("Node.js and sh are needed")
+    shutil.copytree(ROOT / "dives", tmp_path / "dives")
+    (tmp_path / "dives" / "src" / "gold_sql.mjs").write_text("process.exit(3)")
+    done = subprocess.run(["sh", "build.sh"], cwd=tmp_path / "dives", stdin=subprocess.DEVNULL, capture_output=True)
+    assert done.returncode != 0
+    assert (tmp_path / "dives" / "gold_layer" / "index.tsx").read_bytes() == (ROOT / "dives" / "gold_layer" / "index.tsx").read_bytes()
+
+
+@pytest.mark.skipif(not shutil.which("powershell"), reason="needs Windows PowerShell")
+def test_mirror_script_fails_without_python(tmp_path):
+    """It used to end with exit code 0, as if the copy had worked. It must stop before it asks for a password."""
+    env = {**os.environ, "PATH": str(tmp_path)}
+    done = subprocess.run([shutil.which("powershell"), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "flights" / "postgres_mirror" / "run_mirror.ps1")],
+                          env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 1 and "Python was not found" in done.stdout
 
 
 def test_every_python_file_compiles():

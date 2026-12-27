@@ -20,12 +20,40 @@ AUDI,A6 ALLROAD,2020,6,3.0,3.0,false,false,false,Wagon
 AUDI,A7,2017,1,3.0,3.0,false,false,false,Sedan/Saloon
 AUDI,A8,2013,9,2.998832712,3.998443616,false,false,false,Sedan/Saloon
 AUDI,A8,2016,1,4.0,4.0,false,false,false,Sedan/Saloon
+AUDI,AUDI E-TRON,2022,10,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+AUDI,AUDI E-TRON GT,2022,9,,,true,true,false,Sedan/Saloon
+AUDI,AUDI E-TRON S,2022,9,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+AUDI,AUDI E-TRON S SPORTBACK,2022,9,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+AUDI,AUDI E-TRON SPORTBACK,2022,10,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+AUDI,AUDI Q3,2022,10,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 AUDI,E-TRON,2021,10,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 AUDI,E-TRON SPORTBACK,2021,10,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 AUDI,Q3,2017,8,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 BMW,2 SERIES,2016,10,2.0,2.0,false,false,false,Coupe
+BMW,3 SERIES,2016,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES,2017,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES,2018,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES,2019,9,2.0,2.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES,2020,10,2.0,2.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES,2021,10,1.9975831016,1.9975831016,false,true,false,Sedan/Saloon
+BMW,3 SERIES,2022,5,1.9975831016,2.0,false,true,false,Sedan/Saloon
+BMW,3 SERIES GT,2016,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES GT,2017,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES GT,2018,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES GT,2019,9,2.0,2.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES PHEV,2016,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES PHEV,2017,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,3 SERIES PHEV,2018,10,2.0,3.0,false,false,false,Sedan/Saloon
 BMW,328I XDRIVE,2014,10,2.0,2.0,false,false,false,Sedan/Saloon
 BMW,335I XDRIVE GT,2015,10,2.0,3.0,false,false,false,Sedan/Saloon
+BMW,5 SERIES,2016,10,2.0,4.4,false,false,false,Sedan/Saloon
+BMW,5 SERIES,2018,10,2.0,3.0,false,true,false,Sedan/Saloon
+BMW,5 SERIES,2019,10,2.0,3.0,false,true,false,Sedan/Saloon
+BMW,5 SERIES,2020,10,2.0,3.0,false,true,false,Sedan/Saloon
+BMW,5 SERIES,2021,9,1.9975831016,2.9971940056,false,true,false,Sedan/Saloon
+BMW,5 SERIES,2022,10,1.9975831016,3.0,false,true,false,Sedan/Saloon
+BMW,5 SERIES GT,2016,10,2.0,4.4,false,false,false,Sedan/Saloon
+BMW,5 SERIES PHEV,2018,10,2.0,3.0,false,true,false,Sedan/Saloon
 BUICK,CASCADA,2016,10,1.6,1.6,false,false,true,Convertible/Cabriolet
 BUICK,ENCLAVE,2012,10,3.6,3.6,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 BUICK,ENCLAVE,2013,10,3.6,3.6,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
@@ -39,15 +67,88 @@ CADILLAC,ESCALADE ESV,2017,10,6.2,6.2,false,false,false,Sport Utility Vehicle [S
 CADILLAC,XT5,2021,10,2.0,3.6,false,false,true,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 CADILLAC,XT6,2021,10,2.0,3.6,false,false,true,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 CADILLAC,XTS,2015,10,3.6,3.6,false,false,false,Sedan/Saloon
+CHEVROLET,BOLT,2017,9,1.5,1.5,false,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT,2018,9,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EUV,2022,10,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EV,2017,10,,,true,true,false,Hatchback/Liftback/Notchback
 CHEVROLET,BOLT EV,2018,5,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EV,2019,10,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EV,2020,9,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EV,2021,9,,,true,true,false,Hatchback/Liftback/Notchback
+CHEVROLET,BOLT EV,2022,10,,,true,true,false,Hatchback/Liftback/Notchback
 CHEVROLET,CAMARO,2022,10,2.0,6.2,false,false,true,Coupe
 CHEVROLET,CAMARO ZL1,2021,10,2.0,6.2,false,false,true,Coupe
+CHEVROLET,CAPTIVA,2012,8,2.4,3.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+CHEVROLET,CAPTIVA,2013,9,2.4,2.4,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+CHEVROLET,CAPTIVA,2014,8,2.4,2.4,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+CHEVROLET,CAPTIVA,2015,10,2.4,2.4,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 CHEVROLET,COLORADO,2017,10,2.5,3.6,false,false,true,Pickup
 CHEVROLET,CORVETTE ZR1,2013,10,5.3,7.0,false,false,false,Coupe
 CHRYSLER,200,2014,8,2.4,3.6,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2012,10,3.6,5.7,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2013,10,3.6,5.7,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2014,9,3.6,5.7,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2015,9,3.6,3.6,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2016,5,3.6,3.6,false,false,false,Sedan/Saloon
+CHRYSLER,300C,2017,3,3.6,3.6,false,false,false,Sedan/Saloon
+DODGE,CARAVAN,2012,9,3.6,3.6,false,false,false,Minivan
 DODGE,CARAVAN,2013,10,3.6,3.6,false,false,false,Minivan
+DODGE,CARAVAN,2014,9,3.6,3.6,false,false,false,Minivan
+DODGE,CARAVAN,2015,9,3.6,3.6,false,false,false,Minivan
+DODGE,CARAVAN,2016,1,,,false,false,false,Minivan
+DODGE,CHALLENGER,2012,9,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2013,9,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2014,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2015,9,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2016,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2017,9,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2018,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER,2019,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER,2020,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER,2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER,2022,8,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER (DRIVER),2022,8,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER (FRONT SEAT),2022,8,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT,2016,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER SRT,2017,9,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER SRT,2018,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER SRT,2019,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT,2020,1,5.7,5.7,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT,2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT,2022,8,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT (FRONT SEAT),2022,8,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER SRT DEMON,2018,10,3.6,6.4,false,false,false,Coupe
+DODGE,CHALLENGER SRT SCATPACK,2019,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER(DRIVER),2021,2,5.7,6.4,false,false,false,Sedan/Saloon
+DODGE,CHALLENGER(FRONT SEAT),2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2012,7,3.6,3.6,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2013,10,3.6,5.7,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2014,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2015,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2016,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2017,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2018,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2019,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2020,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER,2022,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER POLICE,2012,10,3.6,5.7,false,false,false,Sedan/Saloon
+DODGE,CHARGER POLICE,2013,5,3.6,5.7,false,false,false,Sedan/Saloon
+DODGE,CHARGER POLICE,2014,2,5.7,5.7,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2013,10,3.6,5.7,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2014,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2015,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2018,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2019,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER PURSUIT,2022,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER SRT,2016,9,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER SRT,2017,10,3.6,6.4,false,false,false,Sedan/Saloon
 DODGE,CHARGER SRT,2018,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER SRT,2019,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER SRT,2020,2,5.7,5.7,false,false,false,Sedan/Saloon
 DODGE,CHARGER SRT,2021,10,3.6,6.4,false,false,false,Sedan/Saloon
+DODGE,CHARGER SRT,2022,10,3.6,6.4,false,false,false,Sedan/Saloon
 DODGE,DURANGO,2020,10,3.6,6.4,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 DODGE,GRAND CARAVAN,2019,10,3.6,3.6,false,false,false,Minivan
 DODGE,JOURNEY,2013,9,2.4,3.6,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
@@ -121,6 +222,7 @@ MAZDA,MAZDA6,2015,10,2.5,2.5,false,false,false,Sedan/Saloon
 MAZDA,MAZDASPEED3,2012,5,2.0,2.3,false,false,true,Hatchback/Liftback/Notchback
 MAZDA,MX-5,2020,2,2.0,2.0,false,false,false,Convertible/Cabriolet
 MERCEDES-BENZ,AMG CLA45,2021,1,2.0,2.0,false,false,true,Coupe
+MERCEDES-BENZ,B 250E,2015,2,,,true,true,false,Hatchback/Liftback/Notchback
 MERCEDES-BENZ,B-CLASS E-CELL,2014,8,,,true,true,false,Sedan/Saloon
 MERCEDES-BENZ,B-CLASS E-CELL,2015,10,,,true,true,false,Hatchback/Liftback/Notchback
 MERCEDES-BENZ,B-CLASS E-CELL,2016,6,2.0,2.0,false,true,true,Hatchback/Liftback/Notchback
@@ -155,17 +257,38 @@ NISSAN,MAXIMA,2016,10,3.5,3.5,false,false,false,Sedan/Saloon
 NISSAN,MAXIMA,2017,10,3.5,3.5,false,false,false,Sedan/Saloon
 NISSAN,NV1500,2013,8,4.0,5.6,false,false,false,Van
 NISSAN,"NV1500, NV2500, NV3500",2021,3,5.6,5.6,false,false,false,Van
+RAM,1500 CLASSIC,2019,10,3.0,6.7,false,false,true,Pickup
 RAM,1500 CLASSIC,2020,10,5.7,5.7,false,false,false,Pickup
+RAM,1500 CLASSIC,2021,10,3.0,5.7,false,false,true,Pickup
+RAM,1500 CLASSIC CREW CAB,2022,10,3.0,5.7,false,false,true,Pickup
+RAM,1500 CLASSIC QUAD CAB,2022,10,3.0,5.7,false,false,true,Pickup
 RAM,1500 CLASSIC REGULAR CAB,2022,10,3.0,5.7,false,false,true,Pickup
 RAM,3500,2018,10,6.4,6.7,false,false,true,Pickup
 RAM,3500,2019,10,6.7,6.7,false,false,true,Pickup
 RAM,5500,2015,10,6.7,6.7,false,false,true,Incomplete - Chassis Cab (Number of Cab Unknown)
 RAM,5500,2020,5,6.4,6.7,false,false,true,Incomplete - Chassis Cab (Single Cab)
+RAM,PROMASTER,2014,10,3.0,3.6,false,false,false,Cargo Van
+RAM,PROMASTER,2015,10,2.4,3.6,false,false,true,Cargo Van
 RAM,PROMASTER,2016,10,2.4,3.6,false,false,false,Cargo Van
+RAM,PROMASTER,2018,10,2.4,3.6,false,false,false,Cargo Van
+RAM,PROMASTER,2020,10,2.4,3.6,false,false,false,Cargo Van
+RAM,PROMASTER,2021,10,3.6,3.6,false,false,false,Cargo Van
+RAM,PROMASTER,2022,10,3.6,3.6,false,false,false,Cargo Van
+RAM,PROMASTER 2500,2015,9,3.0,3.6,false,false,true,Cargo Van
+RAM,PROMASTER CITY,2015,10,2.4,3.6,false,false,true,Cargo Van
 RAM,PROMASTER CITY,2016,10,2.4,3.6,false,false,false,Cargo Van
+RAM,PROMASTER CITY,2017,10,2.4,3.6,false,false,false,Cargo Van
+RAM,PROMASTER CITY,2018,1,2.4,2.4,false,false,false,Minivan
 SUBARU,BRZ,2020,1,2.0,2.0,false,false,false,Coupe
+SUBARU,CROSSTREK,2013,10,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 SUBARU,CROSSTREK,2016,10,2.0,2.0,false,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK,2017,10,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 SUBARU,CROSSTREK,2018,10,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK,2019,10,2.0,2.0,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK,2020,10,2.0,2.0,false,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK,2021,10,2.0,2.5,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK,2022,10,2.0,2.5,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
+SUBARU,CROSSTREK HYBRID,2016,10,2.0,2.0,false,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 SUBARU,LEGACY,2019,10,2.5,3.6,false,false,false,Sedan/Saloon
 SUBARU,OUTBACK,2020,10,2.4,2.5,false,false,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]
 SUBARU,WRX,2013,3,2.5,2.5,false,false,true,Wagon
@@ -205,11 +328,22 @@ VOLKSWAGEN,E-GOLF,2019,5,,,true,true,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,EOS,2013,10,2.0,2.0,false,false,false,Convertible/Cabriolet
 VOLKSWAGEN,GOLF,2020,6,1.4,2.0,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GOLF,2021,6,1.4,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2015,10,1.796,1.984,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GOLF GTI,2016,10,1.8,2.0,false,false,true,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2017,10,1.8,2.0,false,false,true,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2018,10,1.8,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2019,10,1.4,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2020,6,2.0,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2021,9,1.4,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GOLF GTI,2022,10,2.0,2.0,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GOLF R,2013,3,1.984,1.984,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GOLF R,2016,10,2.0,2.0,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GOLF SPORTWAGEN,2016,10,1.8,1.8,false,false,true,Wagon
+VOLKSWAGEN,GTI,2012,9,1.984,1.984,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GTI,2013,10,1.982834744,1.984,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,GTI,2014,7,1.984,1.984,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GTI,2018,9,2.0,2.0,false,false,false,Hatchback/Liftback/Notchback
+VOLKSWAGEN,GTI,2019,8,2.0,2.0,false,false,false,Hatchback/Liftback/Notchback
 VOLKSWAGEN,JETTA,2016,9,1.4,2.0,false,true,false,Sedan/Saloon
 VOLKSWAGEN,PASSAT,2012,9,1.968,3.596,false,false,false,Sedan/Saloon
 VOLVO,C40 P8 RECHARGE,2022,8,,,true,true,false,Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]

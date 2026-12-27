@@ -42,10 +42,11 @@ def cars():
     """Runs the dashboard's own cleaning and name matching, copied from the Rmd."""
     db = duckdb.connect()
     db.execute(f"CREATE TABLE vpic_specs AS FROM '{(DASH / 'data' / 'vpic_specs.parquet').as_posix()}'")
-    for table in ("complaints", "car_specs"):
-        sql = re.search(rf'dbExecute\(con, "(CREATE TABLE {table} AS.*?)"\)', RMD, re.S)[1]
+    for table in ("model_names", "complaints", "vpic_alias", "car_specs"):
+        sql = re.search(rf'dbExecute\(con, "(CREATE TABLE {table}\b.*?)"\)', RMD, re.S)[1].replace("\\\\", "\\")   # R writes \\ for one backslash
         db.execute(sql.replace("'data/", f"'{(DASH / 'data').as_posix()}/"))
-    db.execute(f"CREATE TABLE decoded AS FROM '{(ROOT / 'tests' / 'expected' / 'nhtsa_decoded_cars.csv').as_posix()}'")
+    db.execute(f"""CREATE TABLE decoded AS SELECT d.* REPLACE (m.name AS model)
+                   FROM '{(ROOT / 'tests' / 'expected' / 'nhtsa_decoded_cars.csv').as_posix()}' d JOIN model_names m USING (make, model)""")
     return db
 
 
@@ -80,11 +81,10 @@ def test_no_leaf_has_an_engine(cars):
 
 
 def test_cars_that_decode_as_electric_have_no_engine(cars):
-    """One known exception: Volvo's vPIC rules don't say which engine codes belong to the C40."""
     checked = cars.execute("SELECT count(*) FROM decoded JOIN car_specs USING (make, model, model_year) WHERE all_electric AND vpic_model IS NOT NULL").fetchone()[0]
     wrong = cars.execute("""SELECT make, model, model_year FROM decoded JOIN car_specs USING (make, model, model_year)
                             WHERE all_electric AND (engine_litres IS NOT NULL OR cylinders IS NOT NULL OR NOT car_specs.electrified)""").fetchall()
-    assert checked >= 20 and wrong == [("VOLVO", "C40 P8 RECHARGE", 2022)]
+    assert checked >= 30 and wrong == []
 
 
 def test_electric_versions_do_not_get_the_gas_engine(cars):
@@ -98,3 +98,42 @@ def test_specs_agree_with_nhtsa(cars, field, least):
     n, share = cars.execute(f"""SELECT count(*), avg((s.{field} = d.{field})::INT) FROM decoded d JOIN car_specs s USING (make, model, model_year)
                                 WHERE s.vpic_model IS NOT NULL AND s.{field} IS NOT NULL""").fetchone()
     assert n > 100 and share >= least, f"{field}: {share:.1%} of {n} cars agree"
+
+
+@pytest.mark.parametrize("make, model, year, vpic_model", [
+    ("BMW", "3 SERIES", 2020, "3 SERIES"), ("BMW", "328XI", 2014, "328I"), ("CHEVROLET", "BOLT", 2017, "BOLT EV"), ("CHEVROLET", "CAPTIVA", 2014, "CAPTIVA SPORT"),
+    ("RAM", "PROMASTER", 2018, "PROMASTER"), ("RAM", "1500", 2012, "RAM"), ("VOLKSWAGEN", "GTI", 2019, "GOLF GTI"), ("DODGE", "CARAVAN", 2014, "GRAND CARAVAN"),
+    ("CHRYSLER", "300C", 2013, "300"), ("AUDI", "Q3", 2022, "Q3"), ("SUBARU", "CROSSTREK", 2013, "XV CROSSTREK"), ("MERCEDES-BENZ", "AMG GLC43", 2021, "GLC-CLASS")])
+def test_cars_with_another_name_in_vpic_are_found(cars, make, model, year, vpic_model):
+    """NHTSA and vPIC name these cars differently. The matches were checked by decoding complaint VINs."""
+    assert cars.execute("SELECT vpic_model FROM car_specs WHERE make = ? AND model = ? AND model_year = ?", [make, model, year]).fetchall() == [(vpic_model,)]
+
+
+def test_few_cars_stay_unmatched(cars):
+    """What is left is mostly motorcycles, heavy trucks and impossible model years."""
+    missing, total = cars.execute("SELECT count(*) FILTER (vpic_model IS NULL), count(*) FROM car_specs").fetchone()
+    assert missing < 0.05 * total
+
+
+def test_gas_cars_are_not_marked_electrified(cars):
+    wrong = cars.execute("""SELECT make, model, model_year FROM car_specs WHERE electrified AND
+        (make IN ('DODGE', 'RAM') OR (make = 'CHRYSLER' AND regexp_matches(model, '^(200|300)')) OR model LIKE 'GOLF%' OR model LIKE 'GTI%')""").fetchall()
+    assert wrong == []
+    assert cars.execute("SELECT count(*) FROM car_specs WHERE turbo AND (model LIKE 'CHALLENGER%' OR model LIKE 'CHARGER%' OR model LIKE '300%' AND make = 'CHRYSLER')").fetchone() == (0,)
+
+
+def test_names_that_say_hybrid_are_electrified(cars):
+    n, share = cars.execute("SELECT count(*), avg(electrified::INT) FROM car_specs WHERE regexp_matches(model, 'HYBRID|PHEV|ETRON|E-TRON|ENERGI')").fetchone()
+    assert n > 50 and share == 1
+
+
+def test_each_model_has_one_spelling(cars):
+    assert cars.execute("SELECT make, list(DISTINCT model) FROM complaints GROUP BY make, replace(replace(model, ' ', ''), '-', '') HAVING count(DISTINCT model) > 1").fetchall() == []
+    assert cars.execute("SELECT count(DISTINCT model) FROM complaints WHERE make = 'LEXUS' AND model IN ('ES350', 'ES 350')").fetchone() == (1,)
+
+
+def test_later_complaints_do_not_move_earlier_ones(cars):
+    """Drop everything filed from 2025 on: the older complaints must stay with the same car."""
+    sql = re.search(r'dbExecute\(con, "(CREATE TABLE complaints\b.*?)"\)', RMD, re.S)[1].replace("'data/", f"'{(DASH / 'data').as_posix()}/")
+    cars.execute(sql.replace("CREATE TABLE complaints", "CREATE OR REPLACE TEMP TABLE early").replace("filed IS NOT NULL", "filed < DATE '2025-01-01'"))
+    assert cars.execute("SELECT count(*) FROM early JOIN complaints c USING (odi_number) WHERE (early.make, early.model, early.model_year) <> (c.make, c.model, c.model_year)").fetchone() == (0,)

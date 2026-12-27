@@ -46,9 +46,31 @@ def test_label_follows_the_threshold_in_settings(gold):
 
 
 def test_split_is_by_time_and_covers_every_row(gold):
-    rows = gold.execute(f"SELECT split, min(order_date), max(order_date) FROM {G}.ml_receipts GROUP BY ALL ORDER BY 2").fetchall()
+    rows = gold.execute(f"SELECT split, min(order_date), max(order_date) FROM {G}.ml_receipts WHERE split <> 'gap' GROUP BY ALL ORDER BY 2").fetchall()
+    assert one(gold, f"SELECT count(*) FROM {G}.ml_receipts") == one(gold, f"SELECT count(*) FROM {G}.receipts WHERE order_date IS NOT NULL")
     assert [r[0] for r in rows] == ["train", "valid", "test"]
     assert rows[0][2] < rows[1][1] and rows[1][2] < rows[2][1]
+
+
+def test_every_outcome_is_known_before_the_next_period_starts(gold):
+    for split, end in (("train", "valid_from"), ("valid", "test_from")):
+        assert one(gold, f"SELECT count(*) FROM {G}.ml_receipts JOIN {G}.receipts USING (receipt_id), {G}.settings WHERE split = '{split}' AND coalesce(received_date >= {end}, true)") == 0
+    assert 0 < one(gold, f"SELECT count(*) FROM {G}.ml_receipts WHERE split = 'gap'") < 0.1 * one(gold, f"SELECT count(*) FROM {G}.ml_receipts")
+
+
+@pytest.mark.parametrize("entity", ["supplier", "make", "model", "plant"])
+def test_no_receipt_counts_itself_as_history(gold, entity):
+    """177 receipts are dated a few days before their own order, so a plain date check would let them in."""
+    early = f"FROM {G}.receipts WHERE received_date < order_date"
+    assert one(gold, f"SELECT count(*) {early}") > 100
+    wrong = one(gold, f"""
+        WITH early AS (SELECT m.* FROM {G}.ml_receipts AS m SEMI JOIN (SELECT receipt_id {early}) USING (receipt_id)),
+        redo AS (
+          SELECT s.receipt_id, count(r.receipt_id) AS n FROM early AS s LEFT JOIN {G}.receipts AS r
+            ON r.{entity}_id = s.{entity}_id AND r.receipt_id <> s.receipt_id AND r.received_date < s.order_date AND coalesce(r.order_date < s.order_date, true)
+          GROUP BY ALL)
+        SELECT count(*) FROM redo JOIN early USING (receipt_id) WHERE n <> {entity}_prior_receipts""")
+    assert wrong == 0
 
 
 @pytest.mark.parametrize("entity", ["supplier", "make", "model", "plant"])
@@ -57,7 +79,7 @@ def test_history_uses_only_receipts_from_before_the_order(gold, entity):
         WITH sample AS (SELECT * FROM {G}.ml_receipts WHERE hash(receipt_id) % 200 = 0),
         redo AS (
           SELECT s.receipt_id, count(r.receipt_id) AS n
-          FROM sample AS s LEFT JOIN {G}.receipts AS r ON r.{entity}_id = s.{entity}_id AND r.received_date < s.order_date
+          FROM sample AS s LEFT JOIN {G}.receipts AS r ON r.{entity}_id = s.{entity}_id AND r.received_date < s.order_date AND coalesce(r.order_date < s.order_date, true)
           GROUP BY ALL)
         SELECT count(*) FROM redo JOIN sample USING (receipt_id) WHERE n <> {entity}_prior_receipts""")
     assert wrong == 0
@@ -81,9 +103,10 @@ def test_plant_budget_spends_exactly_the_budget(gold):
 
 
 def test_supplier_options_keep_2025_apart(gold):
+    """Base = arrived before 2025. Test = ordered in 2025. An order from 2024 that arrived in 2025 is in neither."""
     base, later = gold.execute(f"SELECT sum(base_receipts), sum(test_receipts) FROM {G}.supplier_options").fetchone()
-    assert base == one(gold, f"SELECT count(*) FROM {G}.ml_receipts WHERE split <> 'test'")
-    assert later == one(gold, f"SELECT count(*) FROM {G}.ml_receipts WHERE split = 'test'")
+    assert base == one(gold, f"SELECT count(*) FROM {G}.receipts WHERE received_date < DATE '2025-01-01'") == one(gold, f"SELECT sum(receipts) FROM {G}.plant_budget")
+    assert later == one(gold, f"SELECT count(*) FROM {G}.receipts WHERE order_date >= DATE '2025-01-01' AND coalesce(received_date >= DATE '2025-01-01', true)")
 
 
 def test_a_planted_bad_supplier_is_flagged(gold):

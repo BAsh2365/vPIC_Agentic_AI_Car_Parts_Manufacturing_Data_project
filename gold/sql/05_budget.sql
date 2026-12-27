@@ -1,6 +1,6 @@
--- The budget of one plant, divided over part categories by what the plant bought before test_from.
+-- The budget of one plant, divided over part categories by what the plant received before test_from.
 CREATE OR REPLACE TABLE gold.plant_budget AS
-WITH base AS (SELECT r.*, t.plant_budget_usd FROM gold.receipts AS r, gold.settings AS t WHERE r.order_date < t.test_from),
+WITH base AS (SELECT r.*, t.plant_budget_usd FROM gold.receipts AS r, gold.settings AS t WHERE r.received_date < t.test_from),
 category AS (SELECT part_category, sum(rejected_cost_usd) / sum(received_value_usd) AS reject_cost_rate FROM base GROUP BY ALL),
 plant AS (
   SELECT plant_id, any_value(plant_name) AS plant_name, part_category, any_value(plant_budget_usd) AS plant_budget_usd,
@@ -14,10 +14,14 @@ SELECT s.plant_id, s.plant_name, s.part_category, s.receipts, s.past_spend_usd, 
 FROM shares AS s JOIN category AS c USING (part_category)
 ORDER BY s.plant_id, budget_usd DESC;
 
--- The choices: each supplier of each part category. base_ columns are what is known before test_from;
--- test_ columns are what happened afterwards, to check whether choosing on base_ would have paid off.
+-- The choices: each supplier of each part category. base_ columns count deliveries that arrived before test_from;
+-- test_ columns count orders placed from test_from on, to check whether choosing on base_ would have paid off.
+-- Orders placed before test_from that arrived later are in neither.
 CREATE OR REPLACE TABLE gold.supplier_options AS
-WITH r AS (SELECT *, order_date < test_from AS base, smoothing_receipts AS k FROM gold.receipts, gold.settings WHERE order_date IS NOT NULL),
+WITH r AS (
+  SELECT *, coalesce(received_date < test_from, false) AS base, smoothing_receipts AS k FROM gold.receipts, gold.settings
+  WHERE received_date < test_from OR order_date >= test_from
+),
 average AS (SELECT part_category, avg(high_failure::INTEGER) AS rate FROM r WHERE base GROUP BY ALL),
 grouped AS (
   SELECT part_category, supplier_id, any_value(supplier_name) AS supplier_name, any_value(k) AS k,

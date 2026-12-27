@@ -218,6 +218,23 @@ Contents:
 - **Still weak:** plant details, because many models share one plant rule.
 - **Not measured:** agent accuracy, speed or cost. The repo makes no claim about them.
 
+### 14. Find more bugs with a review skill
+
+- **Asked:** find other bugs with a skill that detects them, and fix them.
+- **Done:** the `code-review` skill read the whole repo and reported 11 bugs. Ten are fixed.
+- **Missing specs:** 202 cars had none, often because NHTSA and vPIC name them differently. Now 88 of 1,996 have none.
+- **Wrong hybrids:** rules for the Fiat 500e marked gas Dodge, Ram and VW cars electrified.
+- **Wrong turbos:** the wider check with VINs also found gas Dodges marked turbo. Fixed.
+- **Fixed too:** the 2022 Volvo C40 no longer shows an engine.
+- **Time leak:** complaints filed later chose the trim that kept older ones. The shortest name now decides.
+- **Gold tables (synthetic):** "before 2025" now means arrived before 2025. No receipt counts itself.
+- **Scripts:** the mirror script and the Dive build now stop on an error.
+- **Left alone:** 197 cars have no cylinder count and no flag. A flag didn't help.
+- **Checked:** 2,991 real VINs from 355 cars, decoded by NHTSA.
+- **Effect:** PR AUC went from 0.787 to 0.790. The set of cars changed, so this is not a like-for-like gain.
+- **What changed:** the lead over the random forest is now clear (+0.005, 0.002 to 0.008).
+- **Still open:** the slide deck shows the scores from before these fixes.
+
 ## What the AI got wrong
 
 | Mistake | Found by | Correction |
@@ -232,5 +249,7 @@ Contents:
 | Checked chart labels at one width only | Bhargav, on a wider screen | Fixed for every chart, with a test at five widths |
 | Broke the first Flight run with a deploy bug | The failed run | Fixed, with a test |
 | Gave cars the specs of other models in the same VIN schema | Bhargav, on a 2018 Nissan Leaf | Fixed, with tests against NHTSA's decoder |
+| Matched cars to vPIC by the start of the name only | Code review | 202 cars had no specs. Known names are now translated |
+| Let later complaints choose a car's trim | Code review | The shortest name decides, with a test |
 | Tested specs for duplicates and zeros, not for the right car | Bhargav's review | New tests check known answers and real VINs |
 | Gave the simulated final test too little capacity | The AI, on the first run | It favored jidoka unfairly. The test stage now has spare capacity |

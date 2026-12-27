@@ -23,7 +23,7 @@ The main model's test scores did not change.
 |---|---|
 | C1 Cars chosen with future complaints | Fixed |
 | C2 Failed count check left bad data | Fixed, with a test |
-| C3 Gold splits by order date, not arrival date | **Open.** Synthetic data that no current dashboard page uses. Fixing it means rebuilding gold in MotherDuck. |
+| C3 Gold splits by order date, not arrival date | **Fixed in the code** on December 27, 2026, with tests. The MotherDuck tables were rebuilt the same day. |
 | C4 Page link text went into SQL | Fixed in the code. The live Dive needs an update in MotherDuck. |
 | C5 Check counted old log rows | Fixed, with a test |
 | C6 Download cache | Fixed for interruptions. Refreshing is now explained in the script. |

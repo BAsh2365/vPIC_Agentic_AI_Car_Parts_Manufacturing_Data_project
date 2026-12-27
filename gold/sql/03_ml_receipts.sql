@@ -1,33 +1,39 @@
 -- The modeling table: one row per receipt whose order has a date.
 -- Every column is known when the order is placed, except the outcomes, which all start with y_.
--- Histories count only receipts that arrived before the order date. The average they are smoothed
+-- Histories count only receipts that arrived before the order date. Some receipts are dated a few days before their own
+-- order; known_date moves those to the order date, so no receipt counts itself. The average the histories are smoothed
 -- towards comes from receipts before valid_from, so it never sees validation or test outcomes.
+-- An order whose delivery arrived after its period ended is 'gap': its outcome was not known when the next period began.
 CREATE OR REPLACE TABLE gold.ml_receipts AS
-WITH supplier_day AS (
-  SELECT supplier_id, received_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
-  FROM gold.receipts WHERE supplier_id IS NOT NULL AND received_date IS NOT NULL
-  GROUP BY supplier_id, received_date WINDOW w AS (PARTITION BY supplier_id ORDER BY received_date)
+WITH arrived AS (
+  SELECT *, greatest(received_date, order_date) AS known_date FROM gold.receipts WHERE received_date IS NOT NULL
+),
+supplier_day AS (
+  SELECT supplier_id, known_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
+  FROM arrived WHERE supplier_id IS NOT NULL
+  GROUP BY supplier_id, known_date WINDOW w AS (PARTITION BY supplier_id ORDER BY known_date)
 ),
 make_day AS (
-  SELECT make_id, received_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
-  FROM gold.receipts WHERE make_id IS NOT NULL AND received_date IS NOT NULL
-  GROUP BY make_id, received_date WINDOW w AS (PARTITION BY make_id ORDER BY received_date)
+  SELECT make_id, known_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
+  FROM arrived WHERE make_id IS NOT NULL
+  GROUP BY make_id, known_date WINDOW w AS (PARTITION BY make_id ORDER BY known_date)
 ),
 model_day AS (
-  SELECT model_id, received_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
-  FROM gold.receipts WHERE model_id IS NOT NULL AND received_date IS NOT NULL
-  GROUP BY model_id, received_date WINDOW w AS (PARTITION BY model_id ORDER BY received_date)
+  SELECT model_id, known_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
+  FROM arrived WHERE model_id IS NOT NULL
+  GROUP BY model_id, known_date WINDOW w AS (PARTITION BY model_id ORDER BY known_date)
 ),
 plant_day AS (
-  SELECT plant_id, received_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
-  FROM gold.receipts WHERE plant_id IS NOT NULL AND received_date IS NOT NULL
-  GROUP BY plant_id, received_date WINDOW w AS (PARTITION BY plant_id ORDER BY received_date)
+  SELECT plant_id, known_date, sum(count(*)) OVER w AS n, sum(sum(high_failure::INTEGER)) OVER w AS f
+  FROM arrived WHERE plant_id IS NOT NULL
+  GROUP BY plant_id, known_date WINDOW w AS (PARTITION BY plant_id ORDER BY known_date)
 ),
 average AS (
   SELECT avg(high_failure::INTEGER) AS rate FROM gold.receipts, gold.settings WHERE received_date < valid_from
 )
 SELECT r.receipt_id, r.order_date,
-  CASE WHEN r.order_date < t.valid_from THEN 'train' WHEN r.order_date < t.test_from THEN 'valid' ELSE 'test' END AS split,
+  CASE WHEN r.order_date >= t.test_from THEN 'test' WHEN r.order_date >= t.valid_from AND r.received_date < t.test_from THEN 'valid'
+       WHEN r.order_date < t.valid_from AND r.received_date < t.valid_from THEN 'train' ELSE 'gap' END AS split,
   r.supplier_id, r.make_id, r.model_id, r.plant_id, r.part_category,
   r.supplier_country, r.payment_terms, r.plant_country_id, r.currency, r.unit_of_measure,
   r.qty_ordered, r.unit_price_usd, r.qty_ordered * r.unit_price_usd AS order_value_usd,
@@ -48,9 +54,9 @@ SELECT r.receipt_id, r.order_date,
 FROM gold.receipts AS r
 CROSS JOIN gold.settings AS t
 CROSS JOIN average AS a
-ASOF LEFT JOIN supplier_day ON supplier_day.supplier_id = r.supplier_id AND r.order_date > supplier_day.received_date
-ASOF LEFT JOIN make_day ON make_day.make_id = r.make_id AND r.order_date > make_day.received_date
-ASOF LEFT JOIN model_day ON model_day.model_id = r.model_id AND r.order_date > model_day.received_date
-ASOF LEFT JOIN plant_day ON plant_day.plant_id = r.plant_id AND r.order_date > plant_day.received_date
+ASOF LEFT JOIN supplier_day ON supplier_day.supplier_id = r.supplier_id AND r.order_date > supplier_day.known_date
+ASOF LEFT JOIN make_day ON make_day.make_id = r.make_id AND r.order_date > make_day.known_date
+ASOF LEFT JOIN model_day ON model_day.model_id = r.model_id AND r.order_date > model_day.known_date
+ASOF LEFT JOIN plant_day ON plant_day.plant_id = r.plant_id AND r.order_date > plant_day.known_date
 WHERE r.order_date IS NOT NULL
 ORDER BY r.order_date, r.receipt_id;

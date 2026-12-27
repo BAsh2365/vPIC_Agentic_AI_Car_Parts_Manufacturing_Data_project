@@ -7,6 +7,12 @@
 # The password and token are typed at hidden prompts and live only in this
 # PowerShell process. Nothing is written to disk.
 
+# A missing Python must stop the script. Without this check it would end as if the copy had worked.
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Host "Python was not found. Install Python 3.10 or newer, then run this again."
+    exit 1
+}
+
 # --- Postgres source (edit if yours differ) ---------------------------------
 $env:PGHOST     = "localhost"
 $env:PGPORT     = "5432"
@@ -34,8 +40,11 @@ if (-not $env:MOTHERDUCK_TOKEN) {
 # --- Install the two Python packages once, then run --------------------------
 Push-Location $PSScriptRoot
 python -m pip install --quiet -r requirements.txt
-python flight.py
 $code = $LASTEXITCODE
+if ($code -eq 0) {
+    python flight.py
+    $code = $LASTEXITCODE
+}
 Pop-Location
 
 Remove-Item Env:PGPASSWORD, Env:MOTHERDUCK_TOKEN -ErrorAction SilentlyContinue

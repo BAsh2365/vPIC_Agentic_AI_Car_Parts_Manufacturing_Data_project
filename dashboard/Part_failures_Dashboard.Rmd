@@ -204,33 +204,50 @@ part_map <- tribble(~pattern, ~part,
   "LANE DEPARTURE%", "Driver-assist sensors")
 dbWriteTable(con, "part_map", as.data.frame(part_map), overwrite = TRUE)
 
-# One complaint can be listed under several trims of the same car. Keep it once, under the trim with most complaints.
+# NHTSA spells some models in two ways (ES350 and ES 350, AUDI Q3 and Q3). Each model gets one name: the longest spelling without the brand in front
+dbExecute(con, "CREATE TABLE model_names AS
+  SELECT make, model, arg_min(short, (-length(short), short)) OVER (PARTITION BY make, replace(replace(short, ' ', ''), '-', '')) AS name
+  FROM (SELECT DISTINCT make, model, regexp_replace(model, '^' || make || ' ', '') AS short
+        FROM (SELECT make, model FROM read_parquet('data/nhtsa_complaints.parquet') UNION SELECT make, model FROM read_parquet('data/nhtsa_recalls.parquet')))")
+# One complaint can be listed under several trims of the same car. Keep it once, under the shortest name, which is usually the base model.
+# Choosing by number of complaints would let complaints filed after a prediction date decide which car the earlier ones belong to.
 dbExecute(con, "CREATE TABLE complaints AS
-  WITH raw AS (SELECT *, count(*) OVER (PARTITION BY make, model, model_year) AS n_vehicle
-               FROM read_parquet('data/nhtsa_complaints.parquet') WHERE filed IS NOT NULL)
-  SELECT make, model, model_year, odi_number, filed, components, crash, fire FROM raw
-  QUALIFY row_number() OVER (PARTITION BY odi_number ORDER BY n_vehicle DESC, make, model, model_year) = 1")
+  SELECT make, m.name AS model, model_year, odi_number, filed, components, crash, fire
+  FROM read_parquet('data/nhtsa_complaints.parquet') JOIN model_names m USING (make, model) WHERE filed IS NOT NULL
+  QUALIFY row_number() OVER (PARTITION BY odi_number ORDER BY length(m.name), m.name, model_year) = 1")
 # One row per complaint and part (a complaint can name several parts)
 dbExecute(con, "CREATE TABLE failures AS
   SELECT DISTINCT c.make, c.model, c.model_year, c.odi_number, c.filed, c.crash OR c.fire AS severe, m.part
   FROM (SELECT *, unnest(string_split(replace(components, ', ', ' - '), ',')) AS name FROM complaints) c
   JOIN part_map m ON trim(c.name) LIKE m.pattern")
 dbExecute(con, "CREATE TABLE recalls AS
-  SELECT DISTINCT r.make, r.model, r.model_year, r.campaign, r.received, m.part
-  FROM read_parquet('data/nhtsa_recalls.parquet') r JOIN part_map m ON trim(r.component) LIKE m.pattern")
+  SELECT DISTINCT r.make, n.name AS model, r.model_year, r.campaign, r.received, m.part
+  FROM read_parquet('data/nhtsa_recalls.parquet') r JOIN model_names n USING (make, model) JOIN part_map m ON trim(r.component) LIKE m.pattern")
 # Find each car in vPIC. NHTSA often adds a trim to the name (SIERRA 1500 -> SIERRA, GX460 -> GX), so take the longest vPIC name that fits.
+# Some names share no beginning (BOLT -> BOLT EV, 300C -> 300). vpic_alias holds those: a pattern for the NHTSA name, then the brand and model in vPIC. It is only used when the car's own name fits nothing.
 # vPIC often files an electric version under the gas model (NIRO ELECTRIC -> NIRO). A name that says electric keeps the match, but gets no engine.
+dbExecute(con, "CREATE TABLE vpic_alias(make, pattern, vpic_make, vpic_name) AS VALUES
+  ('AUDI', '^ALLROAD', 'AUDI', 'A4 ALLROAD'), ('AUDI', '^A8L.*', 'AUDI', 'A8 L'),
+  ('BMW', '^([0-9]{3})X([ID]).*', 'BMW', '\\1\\2'),
+  ('CHEVROLET', '^BOLT$', 'CHEVROLET', 'BOLT EV'), ('CHEVROLET', '^CAPTIVA$', 'CHEVROLET', 'CAPTIVA SPORT'), ('CHEVROLET', '^CAPRICE PPV$', 'CHEVROLET', 'CAPRICE POLICE VEHICLE'),
+  ('CHRYSLER', '^300C.*', 'CHRYSLER', '300'), ('DODGE', '^CARAVAN.*', 'DODGE', 'GRAND CARAVAN'), ('MAZDA', '^MAZDASPEED3.*', 'MAZDA', 'MAZDA3'),
+  ('MERCEDES-BENZ', '^(AMG )?(GLA|GLB|GLC|GLE|GLS|CLA|CLS|[ABCEGS]) ?[0-9]+.*', 'MERCEDES-BENZ', '\\2-CLASS'),
+  ('RAM', '^[1-5]500.*', 'DODGE', 'RAM'), ('SUBARU', '^CROSSTREK.*', 'SUBARU', 'XV CROSSTREK'), ('SUBARU', '^XV CROSSTREK.*', 'SUBARU', 'CROSSTREK'),
+  ('SUBARU', '^TRIBECA.*', 'SUBARU', 'B9 TRIBECA'), ('SUBARU', '^WRX.*', 'SUBARU', 'IMPREZA'), ('VOLVO', '^([SV][69]0) CC.*', 'VOLVO', '\\1CC'), ('VOLKSWAGEN', '^GTI.*', 'VOLKSWAGEN', 'GOLF GTI')")
 dbExecute(con, "CREATE TABLE car_specs AS
-  WITH c AS (SELECT DISTINCT make, model, model_year, replace(model, '-', '') AS name,
-               regexp_matches(model, '(^| )(ELECTRIC|EV|BEV|E-CELL)( |$)|^E-?GOLF') AS electric FROM complaints),
-  s AS (SELECT *, replace(model, '-', '') AS name FROM vpic_specs)
+  WITH c AS (SELECT DISTINCT make, model, model_year,
+               regexp_matches(model, '(^| )(ELECTRIC|EV|BEV|E-CELL)( |$)|^E-?GOLF|^E-TRON|^C40|^BOLT|^B 250E') AS electric,
+               regexp_matches(model, '(^| )(HYBRID|HEV|PHEV|HV|ENERGI|PLUG|E-?TRON)( |$|-)') AS hybrid FROM complaints),
+  names AS (SELECT make, model, model_year, make AS vpic_make, replace(model, '-', '') AS name, 1 AS place FROM c
+            UNION SELECT make, model, model_year, a.vpic_make, replace(regexp_replace(model, a.pattern, a.vpic_name), '-', ''), 2 FROM c JOIN vpic_alias a USING (make) WHERE regexp_matches(model, a.pattern)),
+  s AS (SELECT * EXCLUDE (make, model_year), make AS vpic_make, model_year AS vpic_year, replace(model, '-', '') AS name FROM vpic_specs)
   SELECT c.make, c.model, c.model_year, s.model AS vpic_model, s.body_class,
     CASE WHEN NOT c.electric THEN s.engine_litres END AS engine_litres, CASE WHEN NOT c.electric THEN s.cylinders END AS cylinders,
     CASE WHEN c.electric THEN 0 ELSE s.engine_options END AS engine_options, s.plants,
-    s.turbo AND NOT c.electric AS turbo, s.electrified OR c.electric AS electrified, s.built_in_usa
-  FROM c LEFT JOIN s ON s.make = c.make AND s.model_year = c.model_year
-    AND (c.name = s.name OR starts_with(c.name, s.name || ' ') OR (regexp_full_match(s.name, '[A-Z]+') AND regexp_matches(c.name, '^' || s.name || '[0-9]')))
-  QUALIFY row_number() OVER (PARTITION BY c.make, c.model, c.model_year ORDER BY length(s.name) DESC NULLS LAST) = 1")
+    s.turbo AND NOT c.electric AS turbo, s.electrified OR c.electric OR c.hybrid AS electrified, s.built_in_usa
+  FROM c JOIN names n USING (make, model, model_year) LEFT JOIN s ON s.vpic_make = n.vpic_make AND s.vpic_year = c.model_year
+    AND (n.name = s.name OR starts_with(n.name, s.name || ' ') OR (regexp_full_match(s.name, '[A-Z]+') AND regexp_matches(n.name, '^' || s.name || '[0-9]')))
+  QUALIFY row_number() OVER (PARTITION BY c.make, c.model, c.model_year ORDER BY s.name IS NULL, n.place, length(s.name) DESC) = 1")
 # Our finance part categories -> the NHTSA part types
 finance_map <- tribble(~part_category, ~part,
   "Engine assembly", "Engine",           "Transmission", "Transmission",          "Battery pack", "Electrical system",
@@ -909,7 +926,7 @@ tribble(~Source, ~Table, ~`Used for`, ~Real,
 **Cleaning**
 
 * No VINs or owner texts are stored. Complaints run up to `r format(AS_OF, "%B %d, %Y")`.
-* `r comma(n_listed - n_complaints)` duplicate listings removed: one complaint can be listed under several trims of the same car. It stays with the trim that has the most complaints overall. That uses later data, and affects about 2% of complaints.
+* `r comma(n_listed - n_complaints)` duplicate listings removed: one complaint can be listed under several trims of the same car. It stays under the shortest name, which is usually the base model.
 * NHTSA's component names are grouped into `r n_parts` types of part. "Unknown or other", child seats and accessories are left out. `r comma(n_complaints - length(named_n))` complaints (`r pct(1 - length(named_n) / n_complaints)`) name none of the `r n_parts` types, so they only count toward a car's total.
 * Blanks are covered on the *Data Quality* page, under *Exploratory Analysis*.
 
@@ -1643,8 +1660,8 @@ why_e %>% mutate(label = fct_rev(factor(paste0(ifelse(part %in% WHY[3:4], "Check
 
 * **Red** is the main test: one row per car. **Gold** repeats it for six years, which narrows the ranges.
 * **The checks should sit at zero.** Seats and wipers shouldn't break an engine, yet over six years they average `r pts(why_net$check)` points. That part is probably popularity.
-* **What is left:** electrical minus the checks is `r pts(why_net_1$effect)` points in `r WHY_YEAR` (95% range `r rng(why_net_1)``r if (why_net_1$low <= 0) ", so it could be zero"`) and `r pts(why_net$effect)` over six years (`r rng(why_net)`).
-* **Same complaint?** Many electrical complaints also name the engine. For cars with no engine report that year, the gap is `r pts(why_strict$effect)` points (`r rng(why_strict)`, six years)`r if (why_strict$low <= 0) ", which could also be zero"`.
+* **What is left:** electrical minus the checks is `r pts(why_net_1$effect)` points in `r WHY_YEAR` (95% range `r rng(why_net_1)``r if (why_net_1$low <= 0) ", so it could be zero" else ", all above zero"`) and `r pts(why_net$effect)` over six years (`r rng(why_net)`).
+* **Same complaint?** Many electrical complaints also name the engine. For cars with no engine report that year, the gap is `r pts(why_strict$effect)` points (`r rng(why_strict)`, six years)`r if (why_strict$low <= 0) ", which could also be zero" else ", all above zero"`.
 
 Row {data-height=430}
 ---------------------------------------------------------------------
@@ -1685,7 +1702,7 @@ why_1$balance %>% mutate(Feature = fct_rev(fct_inorder(Feature))) %>% pivot_long
 2. **Match.** Pair each car with the closest one from the other group, within 0.2 SDs of logit e(x).
 3. **Compare.** Average the difference within pairs: Σ(Yₜ − Y꜀) / pairs.
 
-* The gap fell from up to `r f(max(abs(why_1$balance$Before)), 1)` to `r f(max(abs(why_1$balance$After)), 2)` SDs. Below 0.1 (dashed line) counts as balanced`r if (max(abs(why_1$balance$After)) >= 0.1) ", so matching just misses that for one feature"`.
+* The gap fell from up to `r f(max(abs(why_1$balance$Before)), 1)` to `r f(max(abs(why_1$balance$After)), 2)` SDs. Below 0.1 (dashed line) counts as balanced`r if (max(abs(why_1$balance$After)) >= 0.1) ", so matching just misses that for one feature" else ", so every feature passes"`.
 * `r why_row("Electrical system")$Pairs` of `r comma(why_1$n_treated)` treated cars found a match. The result only speaks for cars like those.
 
 Row {data-height=460}

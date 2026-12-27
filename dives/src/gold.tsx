@@ -14,13 +14,13 @@ const LINEAGE: { table: string; from: string; grain: string; how: string }[] = [
   { table: "receipts", from: "silver: goods_receipts, po_lines, purchase_orders, suppliers, cost_centers, gl_entries; vpic_mirror: manufacturer, make, model; gold: settings, fx_rates", grain: "One delivery",
     how: "Joins each delivery to its order, supplier, plant, brand and model, and converts amounts to USD. Gaps are filled only where another table states the same fact, such as the model named in the part description." },
   { table: "ml_receipts", from: "gold: receipts, settings", grain: "One delivery whose order has a date",
-    how: "Keeps what was known when the order was placed, and adds past failure rates counted only from deliveries that arrived before the order date. Outcomes start with y_." },
+    how: "Keeps what was known when the order was placed, and adds past failure rates counted only from deliveries that arrived before the order date. Orders whose delivery arrived after their period ended are marked gap. Outcomes start with y_." },
   { table: "failure_rates", from: "gold: receipts", grain: "One supplier, brand, model, plant or part",
     how: "Counts high-failure deliveries per group, with a 95% range. Each group is compared with the failures expected from its own delivery sizes, because some sizes cross the 5% cutoff more easily than others." },
   { table: "plant_budget", from: "gold: receipts, settings", grain: "One part category at one plant",
-    how: "Splits the $1,000,000 by what the plant spent on each part before 2025, then multiplies by that part's average reject cost." },
+    how: "Splits the $1,000,000 by the value of each part the plant received before 2025, then multiplies by that part's average reject cost." },
   { table: "supplier_options", from: "gold: receipts, settings", grain: "One supplier of one part category",
-    how: "Puts each supplier's results before 2025 (base_) next to its 2025 results (test_), to check whether picking on past results would have worked." },
+    how: "Puts each supplier's deliveries that arrived before 2025 (base_) next to its orders placed in 2025 (test_), to check whether picking on past results would have worked." },
 ];
 
 const KPI_SQL = `SELECT count(*) AS deliveries,

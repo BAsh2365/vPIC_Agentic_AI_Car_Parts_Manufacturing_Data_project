@@ -2,7 +2,7 @@
 
     python scripts/decode_vins.py          (a few minutes, no key needed)
 
-Takes 200 random cars plus the electric ones the query once got wrong, and up to 10 complaint VINs for each.
+Takes 200 random cars plus those the query or the name matching once got wrong, and up to 10 complaint VINs for each.
 Writes one row per car to tests/expected/nhtsa_decoded_cars.csv. VINs stay in memory and are never saved.
 """
 import json
@@ -18,7 +18,8 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "expected" / "nhtsa_decoded_cars.csv"
-ALWAYS = ("LEAF", "E-GOLF", "E-TRON", "B-CLASS E")
+ALWAYS = ("LEAF", "E-GOLF", "E-TRON", "B-CLASS E", "AUDI E-TRON", "AUDI Q3", "C40", "BOLT", "B 250E", "3 SERIES", "5 SERIES", "PROMASTER", "CAPTIVA",
+          "300C", "CHALLENGER", "CHARGER", "GTI", "GOLF GTI", "1500 CLASSIC", "CROSSTREK", "CARAVAN")
 FIELDS = ("Model", "BodyClass", "DisplacementL", "Turbo", "ElectrificationLevel", "FuelTypePrimary")
 
 
@@ -60,7 +61,7 @@ def summarize(db):
         SELECT make, model, model_year, count(*) AS vins,
                min(TRY_CAST(d_DisplacementL AS DOUBLE)) AS litres_min, max(TRY_CAST(d_DisplacementL AS DOUBLE)) AS litres_max,
                bool_and(coalesce(d_ElectrificationLevel LIKE 'BEV%', false)) AS all_electric,
-               bool_or(coalesce(d_ElectrificationLevel, '') <> '' OR coalesce(d_FuelTypePrimary = 'Electric', false)) AS electrified,
+               bool_or(coalesce(d_ElectrificationLevel, '') NOT IN ('', 'Not Applicable') OR coalesce(d_FuelTypePrimary = 'Electric', false)) AS electrified,
                bool_or(coalesce(d_Turbo = 'Yes', false)) AS turbo, mode(d_BodyClass ORDER BY d_BodyClass) AS body_class
         FROM decoded WHERE coalesce(d_Model, '') <> '' GROUP BY make, model, model_year ORDER BY make, model, model_year""")
 

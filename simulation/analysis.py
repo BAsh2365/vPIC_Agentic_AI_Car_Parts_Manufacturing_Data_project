@@ -23,7 +23,7 @@ STOPS = (5, 10, 15, 20, 25, 30)
 OUTAGES, SPARE = (2, 5, 10), (0.5, 1.0, 2.0, 4.0)
 DEFECTS = (0.02, 0.08)  # 0.05 is the normal setting
 # From the dashboard (penalized logistic model, 2025 data). Update them if the model changes
-ML = dict(complaints="311,592", said=75, happened=74, pairs=877)
+ML = dict(complaints="311,592", said=75, happened=76, pairs=877)
 
 
 def ci(values):

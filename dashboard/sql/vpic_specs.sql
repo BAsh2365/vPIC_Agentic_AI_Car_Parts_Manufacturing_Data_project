@@ -3,7 +3,7 @@
 -- A vPIC schema is a set of VIN rules, and one schema often covers many models. Each rule (a row of pattern) has keys:
 -- the VIN characters it applies to, from position 4. In the 2018 Nissan schema, AZ1C is a Leaf and AA6A a Maxima.
 -- A fact belongs to a model only if both rules fit the same VIN. Without that check, the electric Leaf got a 3-litre engine.
-WITH model_keys AS (
+WITH named AS (
   SELECT DISTINCT upper(k.name) AS make, upper(m.name) AS model, y.model_year, p.vinschemaid, p.keys
   FROM vpic_mirror.vpic.make k
   JOIN vpic_mirror.vpic.make_model mm ON mm.makeid = k.id
@@ -15,6 +15,20 @@ WITH model_keys AS (
   WHERE upper(k.name) IN ('FORD', 'CHEVROLET', 'GMC', 'RAM', 'DODGE', 'JEEP', 'CHRYSLER', 'CADILLAC', 'BUICK', 'TOYOTA', 'LEXUS', 'HONDA',
                           'ACURA', 'NISSAN', 'SUBARU', 'MAZDA', 'HYUNDAI', 'KIA', 'VOLKSWAGEN', 'AUDI', 'BMW', 'MERCEDES-BENZ', 'VOLVO', 'TESLA')
     AND w.vehicletypeid IN (SELECT id FROM vpic_mirror.vpic.vehicletype WHERE trim(name) IN ('Passenger Car', 'Truck', 'Multipurpose Passenger Vehicle (MPV)', 'Incomplete Vehicle', 'Bus'))),
+-- NHTSA complaints name some cars by family: BMW 3 SERIES is every 320I, 330I and M340I, and PROMASTER is the 1500, 2500 and 3500
+model_keys AS (
+  FROM named
+  UNION SELECT make, regexp_extract(model, '^M?([2-8])[0-9]{2}', 1) || ' SERIES', model_year, vinschemaid, keys FROM named WHERE make = 'BMW' AND regexp_matches(model, '^M?[2-8][0-9]{2}')
+  UNION SELECT make, 'PROMASTER', model_year, vinschemaid, keys FROM named WHERE make = 'RAM' AND regexp_matches(model, '^PROMASTER [123]500$')),
+-- Models that had no hybrid or electric version in the USA in these years, though a rule in their schema says so. The rule belongs to another car
+-- in that schema, such as the Fiat 500e, and lists only an engine code, which gas cars share. Checked by decoding complaint VINs with NHTSA
+gas_only(make, model, first_year, last_year) AS (
+  VALUES ('DODGE', '.*', 2012, 2022), ('RAM', '.*', 2012, 2022), ('CHRYSLER', '200|300', 2012, 2022), ('JEEP', 'CHEROKEE', 2012, 2022),
+         ('VOLKSWAGEN', 'GOLF.*|EOS|BEETLE.*', 2012, 2022), ('AUDI', 'S3', 2012, 2022), ('HONDA', 'CIVIC', 2016, 2022),
+         ('VOLVO', 'S60|S80|V60|XC60|XC70', 2016, 2016), ('VOLVO', 'S60CC|V60CC|V90CC', 2016, 2019)),
+-- The same for turbo engines. The rules belong to small Fiat engines and Ram diesels
+no_turbo(make, model, first_year, last_year) AS (
+  VALUES ('DODGE', 'CHALLENGER|CHARGER|GRAND CARAVAN', 2012, 2022), ('CHRYSLER', '300', 2012, 2022), ('RAM', 'PROMASTER( [123]500)?', 2019, 2022)),
 -- 5 body class, 9 cylinders, 13 displacement (L), 24 fuel, 31 plant city, 75 plant country, 126 electrification, 135 turbo
 facts AS (
   SELECT p.vinschemaid, p.keys, p.elementid,
@@ -67,8 +81,10 @@ specs AS (
          bool_or(elementid = 75 AND value ILIKE 'UNITED STATES%') AS built_in_usa
   FROM matched GROUP BY make, model, model_year)
 SELECT c.make, c.model, c.model_year, b.body_class, s.engine_litres, s.cylinders, coalesce(s.engine_options, 0) AS engine_options, coalesce(s.plants, 0) AS plants,
-       coalesce(s.turbo, false) AS turbo, coalesce(s.electrified, false) AS electrified, coalesce(s.built_in_usa, false) AS built_in_usa
+       coalesce(s.turbo, false) AND t.make IS NULL AS turbo, coalesce(s.electrified, false) AND g.make IS NULL AS electrified, coalesce(s.built_in_usa, false) AS built_in_usa
 FROM (SELECT DISTINCT make, model, model_year FROM model_keys) c
 LEFT JOIN specs s USING (make, model, model_year)
 LEFT JOIN bodies b USING (make, model, model_year)
+LEFT JOIN gas_only g ON g.make = c.make AND regexp_full_match(c.model, g.model) AND c.model_year BETWEEN g.first_year AND g.last_year
+LEFT JOIN no_turbo t ON t.make = c.make AND regexp_full_match(c.model, t.model) AND c.model_year BETWEEN t.first_year AND t.last_year
 ORDER BY c.make, c.model, c.model_year
