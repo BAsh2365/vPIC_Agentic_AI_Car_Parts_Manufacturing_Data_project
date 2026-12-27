@@ -533,7 +533,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 - Code quality can be slightly better if I need to put a model into production (maybe into Databricks with Spark loads and faster processing, for example).
 - Data Modelling can improve with real-time processing, Data Snapshots, backups, possibly using CDC and SCD for real-time processing within MotherDuck.
 - Creating an internal cost dashboard to compute pipeline cost if used for a realistic production pipeline.
-- **Fixed on 12/27:** in my independent review, I found a 2018 Nissan Leaf with the wrong engine spec. See the next section.
+- **Fixed on 12/27:** In my independent review, I found a 2018 Nissan Leaf with the wrong engine spec. See the next section.
 
 ### The Nissan Leaf fix
 
@@ -553,10 +553,6 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 | Hybrid or electric | 84% | 93% |
 | Turbo | 81% | 93% |
 | Body type, where listed | 63% | 94% |
-
-**Still wrong:** the electric 2022 Volvo C40 shows a 2-liter engine. Its vPIC rules don't separate it from gas Volvos.
-
-**Still weak:** plant details. Many models share one plant rule, so only a full VIN can settle it.
 
 
 ## Sources
