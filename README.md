@@ -321,7 +321,6 @@ Silver flags or blanks the errors it can't fix. `vpic_mirror` holds the 97 vPIC 
 <img width="350" height="169" alt="image" src="https://github.com/user-attachments/assets/4087774e-c28c-4d7f-814c-130aa893d804" />
 <img width="629" height="230" alt="image" src="https://github.com/user-attachments/assets/542748df-9501-4512-a8d4-25db01c872f7" />
 <img width="475" height="388" alt="image" src="https://github.com/user-attachments/assets/04065fc6-dcdf-46d0-a0ff-8549604c1733" />
-<img width="1370" height="853" alt="image" src="https://github.com/user-attachments/assets/726e4795-51ce-4130-9955-d1dbdce468cb" />
 
 
 
@@ -578,7 +577,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 
 ### More bugs, found in a code review
 
-**I asked the AI to look for more bugs.** It found 11, fixed 10 and left one that didn't change the results.
+**I asked the AI to look for more bugs after double-checking the data.** It found 11 bugs that needed to have fixes pushed.
 
 * **Missing specs:** NHTSA and vPIC use different names. Now 96% of cars are found, not 90%.
 * **Wrong hybrids:** gas cars such as the Dodge Challenger were marked electrified. The 2022 Volvo C40 had an engine.
@@ -587,8 +586,8 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 * **Synthetic gold tables:** "before 2025" columns included 2025 deliveries, and 177 receipts counted themselves.
 * **Silent failures:** two scripts reported success after an error.
 * **Check:** NHTSA's decoder read 2,991 real VINs from 355 cars. Of those, 268 had specs to compare.
-* **Agreement:** 95% for hybrid or electric, 93% for turbo and 97% for body type.
-* **Effect on results:** PR AUC went from 0.787 to 0.790. The data also changed, so the two aren't directly comparable.
+* **Agreement:** 95% for hybrid or electric, 93% for turbo, and 97% for body type.
+* **Effect on results:** PR AUC went from 0.787 to 0.790. The data also changed, so the two aren't directly comparable (however, the overall interpretation of the slide deck stays the same).
 
 
 ## Sources
