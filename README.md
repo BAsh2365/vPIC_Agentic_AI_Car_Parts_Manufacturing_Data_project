@@ -558,7 +558,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 - Creating an internal cost dashboard to compute pipeline cost if used for a realistic production pipeline.
 - **Fixed on 12/27:** In my independent review, I found a 2018 Nissan Leaf with the wrong engine spec. See the next section.
 
-### The Nissan Leaf fix
+### The Nissan Leaf fix 
 
 **The AI's query gave some cars the specs of other cars.** I caught it on a 2018 Leaf, an electric car listed with a 3-liter engine.
 
@@ -579,7 +579,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 
 ### More bugs, found in a code review
 
-**I asked the AI to look for more bugs after double-checking the data.** It found 11 bugs that needed to have fixes pushed.
+**I asked the AI to look for more bugs after double-checking the data.** It found 11 bugs that needed to have fixes pushed. Using a code reveiw skill with more direction on the data model, it changed:
 
 * **Missing specs:** NHTSA and vPIC use different names. Now 96% of cars are found, not 90%.
 * **Wrong hybrids:** gas cars such as the Dodge Challenger were marked electrified. The 2022 Volvo C40 had an engine.
