@@ -37,7 +37,7 @@ These are the following things that changed the slide metrics after the fixes:
 | Logistic (BIC) | 2445 | 5260 | 22802 | 2269 |
 | Penalized logistic | 2482 | 5223 | 23020 | 2051 |
 
-- for ML example in the chance adds hours section, the 75% is the predicted chance of a report, and the 76% would be the actual amount of reports (actual/observed vs expected). This would then be somulated with these parameters along with the setup of the line, amount of hours, etc.
+- for ML example in the chance adds hours section, the 75% is the predicted chance of a report, and the 76% would be the actual amount of reports (actual/observed vs expected). This would then be simulated with these parameters along with the setup of the line, amount of hours, etc.
 
 **This does NOT CHANGE workflows, model interpretations, big picture/strategy explanations, or how it connects to DES despite the slight shifts in numbers**. These are just changes after making the data engineering layer more precise after catching errors.
 
