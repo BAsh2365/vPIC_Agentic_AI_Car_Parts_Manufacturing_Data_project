@@ -558,6 +558,7 @@ The [AI log](docs/ai-log.md) records each request, result, and mistake.
 - Data Modelling can improve with real-time processing, Data Snapshots, backups, possibly using CDC and SCD for real-time processing within MotherDuck.
 - Creating an internal cost dashboard to compute pipeline cost if used for a realistic production pipeline.
 - **Fixed on 12/27:** In my independent review, I found a 2018 Nissan Leaf with the wrong engine spec. See the next section.
+- adding an uplift model + adding more detail into the causal section: maybe I could try to use an S-learner, T-learner or X-learner model (w/ a classifier) to answer a specific question about predicting customer complaints given (a specific part) failure based on car models (mayne focusing on a specific brand, then splitting the sample into group, treated vs untreated).
 
 ### The Nissan Leaf fix 
 
