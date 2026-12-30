@@ -41,6 +41,7 @@ These are the following things that changed the slide metrics after the fixes:
 
 **This does NOT CHANGE workflows, model interpretations, big picture/strategy explanations, or how it connects to DES despite the slight shifts in numbers**. These are just changes after making the data engineering layer more precise after catching errors.
 
+- Also wanted to mention: along with drop in deviance and likelihood ratios, the penalized model prevents overfitting. i shouldve added log loss as a metric here but it slipped my mind.
 
 ## Introduction
 
