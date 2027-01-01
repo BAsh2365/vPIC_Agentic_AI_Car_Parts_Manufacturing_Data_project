@@ -1,7 +1,7 @@
 # vPIC Agentic ML Project by Bhargav Ashok (VT Class of May 2027)
 
 ## Project Slide Deck Presentation on Material (Dec. 2026)
-View and Download MP4 here in repo (unfortunately cannot run the video and embed it in the README, so please download the MP4 for the presentation): ![Slide Deck Video by Bhargav Ashok](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav_video_1.mp4)
+View and Download MP4 here in repo LAPTOP/DESKTOP ONLY (unfortunately cannot run the video and embed it in the README, so please download the MP4 for the presentation): ![Slide Deck Video by Bhargav Ashok](https://github.com/BAsh2365/vPIC_Agentic_AI_Manufacturing_Data_project_using_Claude_R_and_Motherduck/blob/main/agentic_car_manufacturing_deck_Ashok_Bhargav_video_1.mp4)
 
 - The target audience is someone with Data Science Knowledge and anyone with operational manufacturing knowledge (maybe inclined towards SBOM, ERP/MES) in a specific 
 business segment that combines the two areas.
